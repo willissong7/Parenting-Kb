@@ -1,0 +1,157 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: parenting_kb_qdrant
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - ./data/qdrant:/qdrant/storage
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  infinity-models:
+    build:
+      context: .
+      dockerfile: Dockerfile.infinity
+    container_name: parenting_kb_infinity
+    ports:
+      - "7997:7997"
+    environment:
+      - HF_ENDPOINT=${HF_ENDPOINT:-https://hf-mirror.com}
+      - HF_HOME=/data/models
+    volumes:
+      - ./data/models:/data/models
+    command:
+      - v2
+      - --model-id
+      - ${INFINITY_EMBEDDING_PATH:-Qwen/Qwen3-Embedding-0.6B}
+      - --model-id
+      - ${INFINITY_RERANKER_PATH:-BAAI/bge-reranker-v2-m3}
+      - --port
+      - "7997"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  kb-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: parenting_kb_server
+    ports:
+      - "8088:8000"
+    env_file:
+      - .env
+    environment:
+      - QDRANT_URL=http://qdrant:6333
+      - INFINITY_URL=http://infinity-models:7997
+      - AGENT_URL=http://kb-agent:8090
+      - RAW_DOCS_DIR=/app/data/raw_docs
+      - PEDIATRIC_DICT_PATH=/app/data/pediatric_dict.txt
+    volumes:
+      - ./data/raw_docs:/app/data/raw_docs
+      - ./data/pediatric_dict.txt:/app/data/pediatric_dict.txt:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [utility]
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      infinity-models:
+        condition: service_started
+    restart: unless-stopped
+
+  kb-ingest:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    profiles: ["cli"]
+    env_file:
+      - .env
+    environment:
+      - QDRANT_URL=http://qdrant:6333
+      - INFINITY_URL=http://infinity-models:7997
+      - AGENT_URL=http://kb-agent:8090
+      - RAW_DOCS_DIR=/app/data/raw_docs
+      - PEDIATRIC_DICT_PATH=/app/data/pediatric_dict.txt
+    volumes:
+      - ./data/raw_docs:/app/data/raw_docs
+      - ./data/pediatric_dict.txt:/app/data/pediatric_dict.txt:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [utility]
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      infinity-models:
+        condition: service_started
+    entrypoint: ["python", "-m", "kb_ingest.cli"]
+
+  llm-server:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda
+    container_name: parenting_kb_llm
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./data/models:/models:ro
+    command:
+      - -m
+      - ${LLM_MODEL_PATH:-/models/llm/Qwen/Qwen3-8B-Q4_K_M.gguf}
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - -ngl
+      - "99"
+      - -c
+      - "8192"
+      - --jinja
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  kb-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: parenting_kb_agent
+    ports:
+      - "8090:8090"
+    env_file:
+      - .env
+    environment:
+      - LLM_BASE_URL=http://llm-server:8080/v1
+      - MCP_SERVER_URL=http://kb-server:8000/mcp/sse
+      - AGENT_DB_PATH=/app/data/agent_chat.db
+    volumes:
+      - ./data/agent:/app/data
+    command: ["uvicorn", "kb_agent.main:app", "--host", "0.0.0.0", "--port", "8090"]
+    depends_on:
+      kb-server:
+        condition: service_started
+      llm-server:
+        condition: service_started
+    restart: unless-stopped

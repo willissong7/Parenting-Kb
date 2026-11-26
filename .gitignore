@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.env
+data/qdrant/
+data/models/
+data/agent/
+data/raw_docs/*
+!data/raw_docs/.gitkeep
+dist/
+.pytest_cache/
+.ki-marktree/

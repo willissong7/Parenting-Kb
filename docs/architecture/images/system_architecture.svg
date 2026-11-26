@@ -1,0 +1,454 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1336" height="760" xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1336 760" style="background:#0b0f19; font-family:-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Segoe UI', Roboto, sans-serif; width: 100%; height: auto; max-width: 100%; display: block;"
+     text-rendering="geometricPrecision">
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  
+      <!-- 动态通用正交箭头 Marker -->
+      <marker id="arr-dynamic" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1.5 L 8 5 L 0 8.5 Z" fill="context-stroke"/>
+      </marker>
+  </defs>
+
+  <!-- Layer 1: Background & Title -->
+  <g id="layer-1-bg">
+    <rect x="0" y="0" width="1320" height="760" fill="#0b0f19"/>
+    <text x="28" y="34" font-size="18" font-weight="800" fill="#f8fafc">Parenting-KB 全本地育儿知识库与智能体运行机制全景架构</text>
+    <text x="1292" y="34" font-size="11.5" font-weight="600" fill="#94a3b8" text-anchor="end">5 容器 Docker Compose · 32GB RAM / 16GB VRAM (~12.6GB 实测)</text>
+  </g>
+
+  <!-- Layer 2: Macro Zones -->
+  <g id="layer-2-zones">
+    <rect id="zone-clients" x="24" y="56" width="286" height="444" rx="10" fill="#0f172a" stroke="#0284c7" stroke-width="1.2" filter="url(#shadow)"/>
+    <rect x="24" y="56" width="286" height="32" rx="10" fill="#0284c7" fill-opacity="0.30"/>
+    <text x="38" y="77" font-size="12.5" font-weight="800" fill="#e0f2fe">💻 终端与协议接入</text>
+    <text x="298" y="76" font-size="10" font-weight="600" fill="#94a3b8" text-anchor="end">HTTP / SSE / MCP</text>
+
+    <rect id="zone-runtime" x="358" y="56" width="544" height="444" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="1.2" filter="url(#shadow)"/>
+    <rect x="358" y="56" width="544" height="32" rx="10" fill="#10b981" fill-opacity="0.28"/>
+    <text x="372" y="77" font-size="12.5" font-weight="800" fill="#d1fae5">⚙️ 应用编排与智能体中枢</text>
+    <text x="884" y="76" font-size="10" font-weight="600" fill="#94a3b8" text-anchor="end">Python 3.11 / Docker 内网</text>
+
+    <rect id="zone-gpu" x="950" y="56" width="350" height="444" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-width="1.2" filter="url(#shadow)"/>
+    <rect x="950" y="56" width="350" height="32" rx="10" fill="#f59e0b" fill-opacity="0.28"/>
+    <text x="960" y="77" font-size="12.5" font-weight="800" fill="#fef3c7">⚡ 本地 GPU 推理集群</text>
+    <text x="1282" y="76" font-size="10" font-weight="600" fill="#94a3b8" text-anchor="end">NVIDIA CUDA 16GB</text>
+
+    <rect id="zone-storage" x="24" y="546" width="1274" height="190" rx="10" fill="#0f172a" stroke="#475569" stroke-width="1.2" filter="url(#shadow)"/>
+    <rect x="24" y="546" width="1274" height="30" rx="10" fill="#334155" fill-opacity="0.35"/>
+    <text x="38" y="566" font-size="12.5" font-weight="800" fill="#e2e8f0">🗄️ 本地持久化存储与资产底座</text>
+    <text x="1282" y="565" font-size="10" font-weight="600" fill="#94a3b8" text-anchor="end">100% 本地落盘 · 零云端外泄</text>
+  </g>
+
+  <!-- Layer 3: Business & Service Cards -->
+  <g id="layer-3-cards">
+    <!-- Zone 1 Cards -->
+    <g id="card-chat-ui" transform="translate(40, 106)">
+      <rect width="254" height="164" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.3"/>
+      <rect width="254" height="26" rx="8" fill="#0284c7" fill-opacity="0.32"/>
+      <text x="12" y="16.2" font-size="9" font-weight="800" fill="#ffffff">💬 育儿智能问答台</text>
+      <text x="242" y="16.2" font-size="9" font-weight="600" fill="#bae6fd" text-anchor="end">:8090 /chat</text>
+
+      <rect x="10" y="36" width="112" height="36" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="66" y="51" font-size="9" font-weight="700" fill="#f8fafc" text-anchor="middle">家庭登录隔离</text>
+      <text x="66" y="63.6" font-size="9" font-weight="600" fill="#38bdf8" text-anchor="middle">首次强制改密</text>
+
+      <rect x="132" y="36" width="112" height="36" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="188" y="51" font-size="9" font-weight="700" fill="#f8fafc" text-anchor="middle">流式推理展示</text>
+      <text x="188" y="63.6" font-size="9" font-weight="600" fill="#38bdf8" text-anchor="middle">思考/停止生成</text>
+
+      <rect x="10" y="80" width="112" height="36" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="66" y="95" font-size="9" font-weight="700" fill="#f8fafc" text-anchor="middle">引用原文弹窗</text>
+      <text x="66" y="107.6" font-size="9" font-weight="600" fill="#34d399" text-anchor="middle">书名/章节/页码</text>
+
+      <rect x="132" y="80" width="112" height="36" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="188" y="95" font-size="9" font-weight="700" fill="#f8fafc" text-anchor="middle">临床安全警示</text>
+      <text x="188" y="107.6" font-size="9" font-weight="600" fill="#fbbf24" text-anchor="middle">急症与用药卡</text>
+
+      <rect x="10" y="126" width="234" height="26" rx="4" fill="#0369a1" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.9"/>
+      <text x="127" y="143" font-size="11.5" font-weight="700" fill="#e0f2fe" text-anchor="middle">浅色阅读风 · 屏蔽底层 Collection</text>
+    </g>
+
+    <g id="card-admin-ui" transform="translate(40, 294)">
+      <rect width="254" height="82" rx="7" fill="#111827" stroke="#22d3ee" stroke-width="1.1"/>
+      <rect width="254" height="24" rx="7" fill="#0891b2" fill-opacity="0.25"/>
+      <text x="12" y="16" font-size="11.5" font-weight="800" fill="#cffafe">🖥️ 知识库管理控制台</text>
+      <text x="242" y="16" font-size="11.5" font-weight="600" fill="#67e8f9" text-anchor="end">:8088 /admin</text>
+
+      <rect x="10" y="34" width="74" height="36" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="47" y="48.6" font-size="9" font-weight="700" fill="#f8fafc" text-anchor="middle">硬件遥测</text>
+      <text x="47" y="61.6" font-size="9" font-weight="600" fill="#22d3ee" text-anchor="middle">60s SVG波形</text>
+
+      <rect x="90" y="34" width="74" height="36" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="127" y="48.6" font-size="9" font-weight="700" fill="#f8fafc" text-anchor="middle">资产重刷</text>
+      <text x="127" y="61.6" font-size="9" font-weight="600" fill="#34d399" text-anchor="middle">Alias切换</text>
+
+      <rect x="170" y="34" width="74" height="36" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="207" y="48.6" font-size="9" font-weight="700" fill="#f8fafc" text-anchor="middle">账号管理</text>
+      <text x="207" y="61.6" font-size="9" font-weight="600" fill="#fbbf24" text-anchor="middle">仅admin访问</text>
+    </g>
+
+    <g id="card-mcp-clients" transform="translate(40, 398)">
+      <rect width="254" height="82" rx="7" fill="#111827" stroke="#334155" stroke-width="1.1"/>
+      <rect width="254" height="24" rx="7" fill="#334155" fill-opacity="0.30"/>
+      <text x="12" y="16" font-size="11.5" font-weight="800" fill="#e2e8f0">🔌 外部 MCP 客户端</text>
+      <text x="242" y="16" font-size="11.5" font-weight="600" fill="#94a3b8" text-anchor="end">免登录直连</text>
+
+      <rect x="10" y="34" width="74" height="36" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="47" y="48.6" font-size="9" font-weight="700" fill="#f8fafc" text-anchor="middle">agy CLI</text>
+      <text x="47" y="61.6" font-size="9" font-weight="600" fill="#38bdf8" text-anchor="middle">/mcp/sse</text>
+
+      <rect x="90" y="34" width="74" height="36" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="127" y="48.6" font-size="9" font-weight="700" fill="#f8fafc" text-anchor="middle">Claude</text>
+      <text x="127" y="61.6" font-size="9" font-weight="600" fill="#38bdf8" text-anchor="middle">SSE / Stdio</text>
+
+      <rect x="170" y="34" width="74" height="36" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="207" y="48.6" font-size="9" font-weight="700" fill="#f8fafc" text-anchor="middle">Codex/Pi</text>
+      <text x="207" y="61.6" font-size="9" font-weight="600" fill="#38bdf8" text-anchor="middle">OpenCode</text>
+    </g>
+
+    <!-- Zone 2 Cards -->
+    <g id="card-kb-agent" transform="translate(374, 106)">
+      <rect width="508" height="176" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="1.5"/>
+      <rect width="508" height="28" rx="8" fill="#10b981" fill-opacity="0.34"/>
+      <text x="14" y="19" font-size="14" font-weight="800" fill="#ffffff">🧠 kb-agent · 7 节点 LangGraph 智能体</text>
+      <text x="494" y="19.1" font-size="14.5" font-weight="600" fill="#a7f3d0" text-anchor="end">FastAPI :8090</text>
+
+      <rect x="12" y="38" width="115" height="44" rx="4" fill="#0f172a" stroke="#10b981" stroke-width="0.9"/>
+      <text x="69.5" y="56.9" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">意图分诊预检</text>
+      <text x="69.5" y="70.1" font-size="9" font-weight="600" fill="#34d399" text-anchor="middle">intent_router</text>
+
+      <rect x="135" y="38" width="115" height="44" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="0.9"/>
+      <text x="192.5" y="56.9" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">指代消解改写</text>
+      <text x="192.5" y="70.1" font-size="9" font-weight="600" fill="#38bdf8" text-anchor="middle">query_rewrite</text>
+
+      <rect x="258" y="38" width="115" height="44" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="0.9"/>
+      <text x="315.5" y="56.9" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">MCP 检索召回</text>
+      <text x="315.5" y="70.1" font-size="9" font-weight="600" fill="#38bdf8" text-anchor="middle">mcp_retrieve</text>
+
+      <rect x="381" y="38" width="115" height="44" rx="4" fill="#0f172a" stroke="#fbbf24" stroke-width="0.9"/>
+      <text x="438.5" y="56.9" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">CRAG 熔断评估</text>
+      <text x="438.5" y="70.1" font-size="9" font-weight="600" fill="#fbbf24" text-anchor="middle">max_retry=2</text>
+
+      <rect x="12" y="90" width="156" height="42" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="90" y="107.7" font-size="9.5" font-weight="700" fill="#f8fafc" text-anchor="middle">长上下文预算裁剪</text>
+      <text x="90" y="120.8" font-size="9" font-weight="600" fill="#94a3b8" text-anchor="middle">context_budget · 6轮</text>
+
+      <rect x="176" y="90" width="156" height="42" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="254" y="107.7" font-size="9.5" font-weight="700" fill="#f8fafc" text-anchor="middle">流式回答与思考拆分</text>
+      <text x="254" y="120.8" font-size="9" font-weight="600" fill="#38bdf8" text-anchor="middle">answer_gen · SSE</text>
+
+      <rect x="340" y="90" width="156" height="42" rx="4" fill="#0f172a" stroke="#ef4444" stroke-width="0.9"/>
+      <text x="418" y="107.7" font-size="9.5" font-weight="700" fill="#f8fafc" text-anchor="middle">儿科安全与剂量护栏</text>
+      <text x="418" y="120.8" font-size="9" font-weight="600" fill="#f87171" text-anchor="middle">safety_guard</text>
+
+      <rect x="12" y="140" width="484" height="24" rx="4" fill="#065f46" fill-opacity="0.38" stroke="#10b981" stroke-width="0.9"/>
+      <text x="254" y="156" font-size="11" font-weight="700" fill="#6ee7b7" text-anchor="middle">✓ 多用户认证鉴权 (scrypt + 30天Token) · 会话与宝宝档案按 user_id 强隔离</text>
+    </g>
+
+    <g id="card-kb-server" transform="translate(374, 306)">
+      <rect width="260" height="174" rx="8" fill="#1e293b" stroke="#22d3ee" stroke-width="1.4"/>
+      <rect width="260" height="26" rx="8" fill="#0891b2" fill-opacity="0.32"/>
+      <text x="12" y="16.2" font-size="9" font-weight="800" fill="#ffffff">🔍 kb-server 检索中枢</text>
+      <text x="248" y="16.2" font-size="9" font-weight="600" fill="#a5f3fc" text-anchor="end">FastAPI :8088</text>
+
+      <rect x="10" y="36" width="115" height="42" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="67.5" y="53.7" font-size="9.5" font-weight="700" fill="#f8fafc" text-anchor="middle">FastMCP 服务</text>
+      <text x="67.5" y="66.8" font-size="9" font-weight="600" fill="#22d3ee" text-anchor="middle">/mcp/sse + Stdio</text>
+
+      <rect x="135" y="36" width="115" height="42" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="192.5" y="53.7" font-size="9.5" font-weight="700" fill="#f8fafc" text-anchor="middle">混合检索与合并</text>
+      <text x="192.5" y="66.8" font-size="9" font-weight="600" fill="#34d399" text-anchor="middle">RRF + ParentMerge</text>
+
+      <rect x="10" y="86" width="115" height="42" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="67.5" y="103.7" font-size="9.5" font-weight="700" fill="#f8fafc" text-anchor="middle">后台任务调度</text>
+      <text x="67.5" y="116.8" font-size="9" font-weight="600" fill="#fbbf24" text-anchor="middle">非阻塞入库/重刷</text>
+
+      <rect x="135" y="86" width="115" height="42" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="192.5" y="103.7" font-size="9.5" font-weight="700" fill="#f8fafc" text-anchor="middle">鉴权与账号代理</text>
+      <text x="192.5" y="116.8" font-size="9" font-weight="600" fill="#38bdf8" text-anchor="middle">内网调 kb-agent</text>
+
+      <rect x="10" y="138" width="240" height="24" rx="4" fill="#0e7490" fill-opacity="0.30" stroke="#22d3ee" stroke-width="0.9"/>
+      <text x="130" y="154" font-size="10.5" font-weight="700" fill="#cffafe" text-anchor="middle">LlamaIndex 检索 + jieba 儿科稀疏编码</text>
+    </g>
+
+    <g id="card-kb-ingest" transform="translate(670, 306)">
+      <rect width="212" height="174" rx="8" fill="#111827" stroke="#3b82f6" stroke-width="1.1"/>
+      <rect width="212" height="26" rx="8" fill="#2563eb" fill-opacity="0.28"/>
+      <text x="12" y="18" font-size="13" font-weight="800" fill="#dbeafe">📥 kb_ingest 离线引擎</text>
+
+      <rect x="10" y="36" width="192" height="36" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="106" y="51" font-size="9" font-weight="700" fill="#f8fafc" text-anchor="middle">多格式解析与表格保护</text>
+      <text x="106" y="63.6" font-size="9" font-weight="600" fill="#38bdf8" text-anchor="middle">PDF/EPUB/DOCX/MD</text>
+
+      <rect x="10" y="80" width="192" height="36" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="106" y="95" font-size="9" font-weight="700" fill="#f8fafc" text-anchor="middle">父子分块与词法计算</text>
+      <text x="106" y="107.6" font-size="9" font-weight="600" fill="#34d399" text-anchor="middle">Parent 1000 / Child 280</text>
+
+      <rect x="10" y="124" width="192" height="38" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="106" y="140" font-size="9" font-weight="700" fill="#f8fafc" text-anchor="middle">幂等增量与蓝绿重刷</text>
+      <text x="106" y="152.6" font-size="9" font-weight="600" fill="#fbbf24" text-anchor="middle">v1 -&gt; v2 原子切别名</text>
+    </g>
+
+    <!-- Zone 3 Cards -->
+    <g id="card-llm-server" transform="translate(966, 106)">
+      <rect width="318" height="176" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.4"/>
+      <rect width="318" height="28" rx="8" fill="#d97706" fill-opacity="0.34"/>
+      <text x="12" y="18.4" font-size="12.5" font-weight="800" fill="#ffffff">🔥 llm-server · llama.cpp</text>
+      <text x="306" y="19.1" font-size="14.5" font-weight="600" fill="#fde68a" text-anchor="end">CUDA :8081</text>
+
+      <rect x="10" y="38" width="144" height="44" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="82" y="56.9" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">本地量化大模型</text>
+      <text x="82" y="70.1" font-size="9" font-weight="600" fill="#fbbf24" text-anchor="middle">Qwen3-8B-Q4_K_M</text>
+
+      <rect x="164" y="38" width="144" height="44" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="236" y="56.9" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">OpenAI 兼容接口</text>
+      <text x="236" y="70.1" font-size="9" font-weight="600" fill="#38bdf8" text-anchor="middle">/v1/chat · --jinja</text>
+
+      <rect x="10" y="90" width="144" height="42" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="82" y="107.7" font-size="9.5" font-weight="700" fill="#f8fafc" text-anchor="middle">推理性能与窗口</text>
+      <text x="82" y="120.8" font-size="9" font-weight="600" fill="#34d399" text-anchor="middle">~49 tok/s · 8192</text>
+
+      <rect x="164" y="90" width="144" height="42" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="236" y="107.7" font-size="9.5" font-weight="700" fill="#f8fafc" text-anchor="middle">实测显存占用</text>
+      <text x="236" y="120.8" font-size="9" font-weight="600" fill="#fbbf24" text-anchor="middle">~8.4 GB VRAM</text>
+
+      <rect x="10" y="140" width="298" height="24" rx="4" fill="#78350f" fill-opacity="0.38" stroke="#f59e0b" stroke-width="0.9"/>
+      <text x="159" y="156" font-size="11.5" font-weight="700" fill="#fde68a" text-anchor="middle">支持 /no_think 极速与深度思考双模式</text>
+    </g>
+
+    <g id="card-infinity" transform="translate(966, 306)">
+      <rect width="318" height="174" rx="8" fill="#111827" stroke="#f59e0b" stroke-width="1.1"/>
+      <rect width="318" height="26" rx="8" fill="#b45309" fill-opacity="0.28"/>
+      <text x="12" y="16.2" font-size="9" font-weight="800" fill="#fef3c7">⚡ infinity-models 引擎</text>
+      <text x="306" y="16.2" font-size="9" font-weight="600" fill="#fcd34d" text-anchor="end">GPU :7997</text>
+
+      <rect x="10" y="36" width="144" height="44" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="82" y="54.9" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">稠密向量化模型</text>
+      <text x="82" y="68.1" font-size="9" font-weight="600" fill="#22d3ee" text-anchor="middle">Qwen3-Emb-0.6B</text>
+
+      <rect x="164" y="36" width="144" height="44" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="236" y="54.9" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">交叉编码重排器</text>
+      <text x="236" y="68.1" font-size="9" font-weight="600" fill="#34d399" text-anchor="middle">bge-reranker-m3</text>
+
+      <rect x="10" y="88" width="144" height="40" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="82" y="105" font-size="9" font-weight="700" fill="#f8fafc" text-anchor="middle">向量维度规格</text>
+      <text x="82" y="117.6" font-size="9" font-weight="600" fill="#94a3b8" text-anchor="middle">1024-dim Cosine</text>
+
+      <rect x="164" y="88" width="144" height="40" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="236" y="105" font-size="9" font-weight="700" fill="#f8fafc" text-anchor="middle">实测显存占用</text>
+      <text x="236" y="117.6" font-size="9" font-weight="600" fill="#fbbf24" text-anchor="middle">~4.2 GB VRAM</text>
+
+      <rect x="10" y="138" width="298" height="24" rx="4" fill="#0f172a" stroke="#475569"/>
+      <text x="159" y="153.5" font-size="10" font-weight="700" fill="#cbd5e1" text-anchor="middle">单容器双模型异步批处理 · /embeddings + /rerank</text>
+    </g>
+
+    <!-- Zone 4 Storage Pods -->
+    <g id="card-qdrant" transform="translate(42, 588)">
+      <rect width="388" height="132" rx="7" fill="#1e293b" stroke="#10b981" stroke-width="1.2"/>
+      <rect width="388" height="24" rx="7" fill="#059669" fill-opacity="0.28"/>
+      <text x="12" y="16" font-size="11.5" font-weight="800" fill="#d1fae5">📦 Qdrant 混合向量库</text>
+      <text x="376" y="16" font-size="11.5" font-weight="600" fill="#6ee7b7" text-anchor="end">:6333 / :6334</text>
+
+      <rect x="10" y="34" width="117" height="44" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="68.5" y="52.9" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">双路混合索引</text>
+      <text x="68.5" y="66.1" font-size="9" font-weight="600" fill="#34d399" text-anchor="middle">Dense + IDF BM25</text>
+
+      <rect x="135" y="34" width="117" height="44" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="193.5" y="52.9" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">别名零停机切换</text>
+      <text x="193.5" y="66.1" font-size="9" font-weight="600" fill="#22d3ee" text-anchor="middle">parenting_kb</text>
+
+      <rect x="260" y="34" width="118" height="44" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="319" y="52.9" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">14字段Payload</text>
+      <text x="319" y="66.1" font-size="9" font-weight="600" fill="#fbbf24" text-anchor="middle">月龄/章节/页码</text>
+
+      <rect x="10" y="90" width="368" height="28" rx="4" fill="#065f46" fill-opacity="0.32" stroke="#10b981" stroke-width="0.8"/>
+      <text x="194" y="109.1" font-size="14.5" font-weight="700" fill="#a7f3d0" text-anchor="middle">卷挂载 ./data/qdrant · 蓝绿版本化管理</text>
+    </g>
+
+    <g id="card-sqlite" transform="translate(466, 588)">
+      <rect width="388" height="132" rx="7" fill="#1e293b" stroke="#3b82f6" stroke-width="1.2"/>
+      <rect width="388" height="24" rx="7" fill="#2563eb" fill-opacity="0.28"/>
+      <text x="12" y="16" font-size="11.5" font-weight="800" fill="#dbeafe">🔐 SQLite 多用户业务库</text>
+      <text x="376" y="16" font-size="11.5" font-weight="600" fill="#93c5fd" text-anchor="end">kb-agent 单主独占</text>
+
+      <rect x="10" y="34" width="117" height="44" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="68.5" y="52.9" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">账号与令牌表</text>
+      <text x="68.5" y="66.1" font-size="9" font-weight="600" fill="#38bdf8" text-anchor="middle">users / tokens</text>
+
+      <rect x="135" y="34" width="117" height="44" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="193.5" y="52.9" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">隔离会话消息</text>
+      <text x="193.5" y="66.1" font-size="9" font-weight="600" fill="#34d399" text-anchor="middle">user_id 强隔离</text>
+
+      <rect x="260" y="34" width="118" height="44" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="319" y="52.9" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">独立宝宝档案</text>
+      <text x="319" y="66.1" font-size="9" font-weight="600" fill="#fbbf24" text-anchor="middle">baby_profiles</text>
+
+      <rect x="10" y="90" width="368" height="28" rx="4" fill="#1e3a8a" fill-opacity="0.32" stroke="#3b82f6" stroke-width="0.8"/>
+      <text x="194" y="108" font-size="11.5" font-weight="700" fill="#bfdbfe" text-anchor="middle">卷挂载 ./data/agent/agent_chat.db · 严禁跨容器直连</text>
+    </g>
+
+    <g id="card-raw-docs" transform="translate(890, 588)">
+      <rect width="388" height="132" rx="7" fill="#111827" stroke="#64748b" stroke-width="1.1"/>
+      <rect width="388" height="24" rx="7" fill="#475569" fill-opacity="0.30"/>
+      <text x="12" y="16" font-size="11.5" font-weight="800" fill="#e2e8f0">📂 本地文档与离线模型仓</text>
+      <text x="376" y="16" font-size="11.5" font-weight="600" fill="#94a3b8" text-anchor="end">./data 宿主机卷</text>
+
+      <rect x="10" y="34" width="117" height="44" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="68.5" y="52.9" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">权威育儿原稿</text>
+      <text x="68.5" y="66.1" font-size="9" font-weight="600" fill="#cbd5e1" text-anchor="middle">data/raw_docs</text>
+
+      <rect x="135" y="34" width="117" height="44" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="193.5" y="52.9" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">儿科专业词典</text>
+      <text x="193.5" y="66.1" font-size="9" font-weight="600" fill="#34d399" text-anchor="middle">pediatric_dict</text>
+
+      <rect x="260" y="34" width="118" height="44" rx="4" fill="#0f172a" stroke="#334155"/>
+      <text x="319" y="52.9" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">离线模型权重</text>
+      <text x="319" y="66.1" font-size="9" font-weight="600" fill="#fbbf24" text-anchor="middle">ModelScope ~8.5G</text>
+
+      <rect x="10" y="90" width="368" height="28" rx="4" fill="#0f172a" stroke="#475569" stroke-width="0.8"/>
+      <text x="194" y="109.1" font-size="14.5" font-weight="700" fill="#cbd5e1" text-anchor="middle">一键离线拉取 · 断网可完整运行全栈检索与问诊</text>
+    </g>
+  </g>
+  <g id="layer-4-connections">
+    <path d="M 294 188 L 374 188" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path id="conn-edge-1" d="M 294 188 L 374 188" fill="none" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-dynamic)"/>
+    <path d="M 294 335 L 329 335 Q 334 335 334 340 L 334 369 Q 334 374 339 374 L 374 374" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path id="conn-edge-2" d="M 294 335 L 329 335 Q 334 335 334 340 L 334 369 Q 334 374 339 374 L 374 374" fill="none" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#arr-dynamic)"/>
+    <path d="M 294 439 L 336 439 Q 341 439 341 434 L 341 417 Q 341 412 346 412 L 374 412" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path id="conn-edge-3" d="M 294 439 L 336 439 Q 341 439 341 434 L 341 417 Q 341 412 346 412 L 374 412" fill="none" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-dynamic)"/>
+    <path d="M 516 282 L 516 289 Q 516 294 511 294 L 480 294 Q 475 294 475 299 L 475 306" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path id="conn-edge-4" d="M 516 282 L 516 289 Q 516 294 511 294 L 480 294 Q 475 294 475 299 L 475 306" fill="none" stroke="#10b981" stroke-width="1.8" marker-end="url(#arr-dynamic)"/>
+    <path d="M 533 306 L 533 303.5 Q 533 301 535.5 301 L 623 301 Q 628 301 628 296 L 628 282" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path id="conn-edge-5" d="M 533 306 L 533 303.5 Q 533 301 535.5 301 L 623 301 Q 628 301 628 296 L 628 282" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#arr-dynamic)"/>
+    <path d="M 882 194 L 966 194" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path id="conn-edge-6" d="M 882 194 L 966 194" fill="none" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arr-dynamic)"/>
+    <path d="M 533 480 L 533 503 Q 533 508 538 508 L 1120 508 Q 1125 508 1125 503 L 1125 480" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path id="conn-edge-7" d="M 533 480 L 533 503 Q 533 508 538 508 L 1120 508 Q 1125 508 1125 503 L 1125 480" fill="none" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arr-dynamic)"/>
+    <path d="M 634 393 L 670 393" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path id="conn-edge-8" d="M 634 393 L 670 393" fill="none" stroke="#22d3ee" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#arr-dynamic)"/>
+    <path d="M 475 480 L 475 518 Q 475 523 470 523 L 198 523 Q 193 523 193 528 L 193 588" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path id="conn-edge-9" d="M 475 480 L 475 518 Q 475 523 470 523 L 198 523 Q 193 523 193 528 L 193 588" fill="none" stroke="#10b981" stroke-width="1.8" marker-end="url(#arr-dynamic)"/>
+    <path d="M 753 480 L 753 525 Q 753 530 748 530 L 284 530 Q 279 530 279 535 L 279 588" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path id="conn-edge-10" d="M 753 480 L 753 525 Q 753 530 748 530 L 284 530 Q 279 530 279 535 L 279 588" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#arr-dynamic)"/>
+    <path d="M 740 282 L 740 289 Q 740 294 735 294 L 347 294 Q 342 294 342 299 L 342 529 Q 342 534 347 534 L 735 534 Q 740 534 740 539 L 740 588" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path id="conn-edge-11" d="M 740 282 L 740 289 Q 740 294 735 294 L 347 294 Q 342 294 342 299 L 342 529 Q 342 534 347 534 L 735 534 Q 740 534 740 539 L 740 588" fill="none" stroke="#3b82f6" stroke-width="1.8" marker-end="url(#arr-dynamic)"/>
+    <path d="M 799 480 L 799 511 Q 799 516 804 516 L 1079 516 Q 1084 516 1084 521 L 1084 588" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path id="conn-edge-12" d="M 799 480 L 799 511 Q 799 516 804 516 L 1079 516 Q 1084 516 1084 521 L 1084 588" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#arr-dynamic)"/>
+  </g>
+  <g id="layer-5-labels">
+    <g class="edge-label">
+          <polygon points="300,170 364.5,170 368,184 300,184" fill="#0b0f19" stroke="none"/>
+          <polygon points="300,170 364.5,170 368,184 300,184" fill="#38bdf8" fill-opacity="0.32" stroke="none"/>
+          <text x="333" y="181" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">SSE 流式问诊</text>
+        </g>
+    <g class="edge-label">
+          <polygon points="280,317 344.5,317 348,331 280,331" fill="#0b0f19" stroke="none"/>
+          <polygon points="280,317 344.5,317 348,331 280,331" fill="#22d3ee" fill-opacity="0.32" stroke="none"/>
+          <text x="313" y="328" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">管理后台 API</text>
+        </g>
+    <g class="edge-label">
+          <polygon points="293,421 338.5,421 342,435 293,435" fill="#0b0f19" stroke="none"/>
+          <polygon points="293,421 338.5,421 342,435 293,435" fill="#38bdf8" fill-opacity="0.32" stroke="none"/>
+          <text x="317" y="432" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">MCP 检索</text>
+        </g>
+    <g class="edge-label">
+          <polygon points="465.5,276 530,276 530,290 462,290" fill="#0b0f19" stroke="none"/>
+          <polygon points="465.5,276 530,276 530,290 462,290" fill="#10b981" fill-opacity="0.32" stroke="none"/>
+          <text x="497" y="287" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">MCP 工具调用</text>
+        </g>
+    <g class="edge-label">
+          <polygon points="548,283 609.5,283 613,297 548,297" fill="#0b0f19" stroke="none"/>
+          <polygon points="548,283 609.5,283 613,297 548,297" fill="#fbbf24" fill-opacity="0.32" stroke="none"/>
+          <text x="580" y="294" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">内网鉴权代理</text>
+        </g>
+    <g class="edge-label">
+          <polygon points="887,176 958.5,176 962,190 887,190" fill="#0b0f19" stroke="none"/>
+          <polygon points="887,176 958.5,176 962,190 887,190" fill="#f59e0b" fill-opacity="0.32" stroke="none"/>
+          <text x="924" y="187" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">OpenAI 推理流</text>
+        </g>
+    <g class="edge-label">
+          <polygon points="797,490 858.5,490 862,504 797,504" fill="#0b0f19" stroke="none"/>
+          <polygon points="797,490 858.5,490 862,504 797,504" fill="#f59e0b" fill-opacity="0.32" stroke="none"/>
+          <text x="829" y="501" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">向量化与重排</text>
+        </g>
+    <g class="edge-label">
+          <polygon points="629,375 671.5,375 675,389 629,389" fill="#0b0f19" stroke="none"/>
+          <polygon points="629,375 671.5,375 675,389 629,389" fill="#22d3ee" fill-opacity="0.32" stroke="none"/>
+          <text x="651" y="386" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">异步入库</text>
+        </g>
+    <g class="edge-label">
+          <polygon points="303.5,505 368,505 368,519 300,519" fill="#0b0f19" stroke="none"/>
+          <polygon points="303.5,505 368,505 368,519 300,519" fill="#10b981" fill-opacity="0.32" stroke="none"/>
+          <text x="335" y="516" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">RRF 混合召回</text>
+        </g>
+    <g class="edge-label">
+          <polygon points="491.5,512 544,512 544,526 488,526" fill="#0b0f19" stroke="none"/>
+          <polygon points="491.5,512 544,512 544,526 488,526" fill="#38bdf8" fill-opacity="0.32" stroke="none"/>
+          <text x="517" y="523" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">蓝绿切别名</text>
+        </g>
+    <g class="edge-label">
+          <polygon points="512.5,276 574,276 574,290 509,290" fill="#0b0f19" stroke="none"/>
+          <polygon points="512.5,276 574,276 574,290 509,290" fill="#3b82f6" fill-opacity="0.32" stroke="none"/>
+          <text x="542" y="287" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">单主独占读写</text>
+        </g>
+    <g class="edge-label">
+          <polygon points="919,498 961.5,498 965,512 919,512" fill="#0b0f19" stroke="none"/>
+          <polygon points="919,498 961.5,498 965,512 919,512" fill="#94a3b8" fill-opacity="0.32" stroke="none"/>
+          <text x="941" y="509" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">解析读取</text>
+        </g>
+  </g>
+  <g id="layer-6-animations">
+    <circle r="2.8" fill="#38bdf8" stroke="#ffffff" stroke-width="0.8" opacity="0">
+          <animateMotion path="M 294 188 L 374 188" dur="1.6s" repeatCount="indefinite" calcMode="paced"/>
+          <animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.05;0.95;1" dur="1.6s" repeatCount="indefinite"/>
+        </circle>
+    <circle r="2.8" fill="#22d3ee" stroke="#ffffff" stroke-width="0.8" opacity="0">
+          <animateMotion path="M 294 335 L 329 335 Q 334 335 334 340 L 334 369 Q 334 374 339 374 L 374 374" dur="1.6s" repeatCount="indefinite" calcMode="paced"/>
+          <animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.05;0.95;1" dur="1.6s" repeatCount="indefinite"/>
+        </circle>
+    <circle r="2.8" fill="#38bdf8" stroke="#ffffff" stroke-width="0.8" opacity="0">
+          <animateMotion path="M 294 439 L 336 439 Q 341 439 341 434 L 341 417 Q 341 412 346 412 L 374 412" dur="1.6s" repeatCount="indefinite" calcMode="paced"/>
+          <animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.05;0.95;1" dur="1.6s" repeatCount="indefinite"/>
+        </circle>
+    <circle r="2.8" fill="#10b981" stroke="#ffffff" stroke-width="0.8" opacity="0">
+          <animateMotion path="M 516 282 L 516 289 Q 516 294 511 294 L 480 294 Q 475 294 475 299 L 475 306" dur="1.6s" repeatCount="indefinite" calcMode="paced"/>
+          <animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.05;0.95;1" dur="1.6s" repeatCount="indefinite"/>
+        </circle>
+    <circle r="2.8" fill="#fbbf24" stroke="#ffffff" stroke-width="0.8" opacity="0">
+          <animateMotion path="M 533 306 L 533 303.5 Q 533 301 535.5 301 L 623 301 Q 628 301 628 296 L 628 282" dur="1.6s" repeatCount="indefinite" calcMode="paced"/>
+          <animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.05;0.95;1" dur="1.6s" repeatCount="indefinite"/>
+        </circle>
+    <circle r="2.8" fill="#f59e0b" stroke="#ffffff" stroke-width="0.8" opacity="0">
+          <animateMotion path="M 882 194 L 966 194" dur="1.6s" repeatCount="indefinite" calcMode="paced"/>
+          <animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.05;0.95;1" dur="1.6s" repeatCount="indefinite"/>
+        </circle>
+    <circle r="2.8" fill="#f59e0b" stroke="#ffffff" stroke-width="0.8" opacity="0">
+          <animateMotion path="M 533 480 L 533 503 Q 533 508 538 508 L 1120 508 Q 1125 508 1125 503 L 1125 480" dur="5.5s" repeatCount="indefinite" calcMode="paced"/>
+          <animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.05;0.95;1" dur="5.5s" repeatCount="indefinite"/>
+        </circle>
+    <circle r="2.8" fill="#22d3ee" stroke="#ffffff" stroke-width="0.8" opacity="0">
+          <animateMotion path="M 634 393 L 670 393" dur="1.6s" repeatCount="indefinite" calcMode="paced"/>
+          <animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.05;0.95;1" dur="1.6s" repeatCount="indefinite"/>
+        </circle>
+    <circle r="2.8" fill="#10b981" stroke="#ffffff" stroke-width="0.8" opacity="0">
+          <animateMotion path="M 475 480 L 475 518 Q 475 523 470 523 L 198 523 Q 193 523 193 528 L 193 588" dur="3.5s" repeatCount="indefinite" calcMode="paced"/>
+          <animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.05;0.95;1" dur="3.5s" repeatCount="indefinite"/>
+        </circle>
+    <circle r="2.8" fill="#38bdf8" stroke="#ffffff" stroke-width="0.8" opacity="0">
+          <animateMotion path="M 753 480 L 753 525 Q 753 530 748 530 L 284 530 Q 279 530 279 535 L 279 588" dur="5.3s" repeatCount="indefinite" calcMode="paced"/>
+          <animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.05;0.95;1" dur="5.3s" repeatCount="indefinite"/>
+        </circle>
+    <circle r="2.8" fill="#3b82f6" stroke="#ffffff" stroke-width="0.8" opacity="0">
+          <animateMotion path="M 740 282 L 740 289 Q 740 294 735 294 L 347 294 Q 342 294 342 299 L 342 529 Q 342 534 347 534 L 735 534 Q 740 534 740 539 L 740 588" dur="5.5s" repeatCount="indefinite" calcMode="paced"/>
+          <animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.05;0.95;1" dur="5.5s" repeatCount="indefinite"/>
+        </circle>
+    <circle r="2.8" fill="#94a3b8" stroke="#ffffff" stroke-width="0.8" opacity="0">
+          <animateMotion path="M 799 480 L 799 511 Q 799 516 804 516 L 1079 516 Q 1084 516 1084 521 L 1084 588" dur="3.6s" repeatCount="indefinite" calcMode="paced"/>
+          <animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.05;0.95;1" dur="3.6s" repeatCount="indefinite"/>
+        </circle>
+  </g>
+</svg>

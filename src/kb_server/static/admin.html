@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PARENTING-KB // NEURAL VECTOR CONSOLE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script async src="https://cdn.jsdelivr.net/npm/tsparticles-slim@2.12.0/tsparticles.slim.bundle.min.js"></script>
+  <script async src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  <script async src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg-void: #050814;
+      --glass-bg: rgba(11, 18, 34, 0.78);
+    }
+    body {
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(34, 211, 238, 0.09) 0%, transparent 36%),
+        radial-gradient(circle at 88% 22%, rgba(245, 158, 11, 0.08) 0%, transparent 34%),
+        radial-gradient(circle at 20% 78%, rgba(59, 130, 246, 0.10) 0%, transparent 38%),
+        radial-gradient(circle at 82% 85%, rgba(16, 185, 129, 0.08) 0%, transparent 38%),
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+    #tsparticles { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    .cyber-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .cyber-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); border-radius: 4px; }
+    .cyber-scroll::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.35); border-radius: 4px; }
+    .cyber-scroll::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.65); }
+
+    .glass-base {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 10px 34px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .glass-base:hover { transform: translateY(-1px); }
+    .theme-cyan { border: 1px solid rgba(34, 211, 238, 0.30); background-image: radial-gradient(circle at top right, rgba(34, 211, 238, 0.09), transparent 55%); }
+    .theme-cyan:hover { border-color: rgba(34, 211, 238, 0.65); box-shadow: 0 12px 36px rgba(34, 211, 238, 0.14); }
+    .theme-blue { border: 1px solid rgba(59, 130, 246, 0.32); background-image: radial-gradient(circle at top right, rgba(59, 130, 246, 0.10), transparent 55%); }
+    .theme-blue:hover { border-color: rgba(59, 130, 246, 0.68); box-shadow: 0 12px 36px rgba(59, 130, 246, 0.15); }
+    .theme-emerald { border: 1px solid rgba(16, 185, 129, 0.30); background-image: radial-gradient(circle at top right, rgba(16, 185, 129, 0.09), transparent 55%); }
+    .theme-emerald:hover { border-color: rgba(16, 185, 129, 0.65); box-shadow: 0 12px 36px rgba(16, 185, 129, 0.14); }
+    .theme-amber { border: 1px solid rgba(245, 158, 11, 0.32); background-image: radial-gradient(circle at top right, rgba(245, 158, 11, 0.10), transparent 55%); }
+    .theme-amber:hover { border-color: rgba(245, 158, 11, 0.68); box-shadow: 0 12px 36px rgba(245, 158, 11, 0.15); }
+
+    .pulse-dot { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); animation: pulse-ring 2s infinite; }
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+      70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .holo-dropzone {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.08), rgba(56, 189, 248, 0.04));
+      border: 1.5px dashed rgba(34, 211, 238, 0.5);
+      transition: all 0.25s ease;
+    }
+    .holo-dropzone.drag-active, .holo-dropzone:hover {
+      border-color: #22d3ee;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(14, 165, 233, 0.12));
+      box-shadow: inset 0 0 24px rgba(34, 211, 238, 0.20);
+    }
+    .scan-bar {
+      background: linear-gradient(90deg, transparent, #22d3ee, #38bdf8, transparent);
+      background-size: 200% 100%;
+      animation: shimmer 2.4s linear infinite;
+    }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    .btn-cyan { background: linear-gradient(135deg, #0284c7, #06b6d4); box-shadow: 0 0 18px rgba(6, 182, 212, 0.35); }
+    .btn-amber { background: linear-gradient(135deg, #d97706, #f59e0b); box-shadow: 0 0 18px rgba(245, 158, 11, 0.30); }
+    .btn-emerald { background: linear-gradient(135deg, #059669, #10b981); box-shadow: 0 0 18px rgba(16, 185, 129, 0.35); }
+    [x-cloak] { display: none !important; }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen antialiased relative" x-data="adminApp()" x-init="init()">
+  <div id="tsparticles"></div>
+
+  <!-- 管理员登录遮罩 -->
+  <div x-show="authReady && !currentUser" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-[#050814]/92 backdrop-blur-md p-4">
+    <div class="glass-base theme-cyan rounded-2xl w-full max-w-md p-6 space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center">
+          <i data-lucide="shield-check" class="w-5 h-5 text-cyan-300"></i>
+        </div>
+        <div>
+          <h2 class="text-base font-extrabold text-white">管理员登录 // NEURAL CONSOLE</h2>
+          <p class="text-xs text-slate-400">仅限管理员账号（如 willis）进入知识库与账号管理台</p>
+        </div>
+      </div>
+      <div x-show="authError" x-cloak class="px-3 py-2 rounded-lg bg-red-950/70 border border-red-500/50 text-red-200 text-xs" x-text="authError"></div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-300 mb-1">管理员用户名</label>
+          <input type="text" x-model="loginForm.username" @keydown.enter="submitLogin()" placeholder="例如：willis"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-white focus:outline-none focus:border-cyan-400" />
+        </div>
+        <div>
+          <label class="block text-slate-300 mb-1">登录密码</label>
+          <input type="password" x-model="loginForm.password" @keydown.enter="submitLogin()" placeholder="输入密码"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-700 text-white focus:outline-none focus:border-cyan-400" />
+        </div>
+      </div>
+      <button @click="submitLogin()" :disabled="authBusy"
+        class="w-full btn-cyan py-2.5 rounded-xl text-xs font-bold text-white disabled:opacity-50">
+        <span x-text="authBusy ? '验证中...' : '登录管理控制台'"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 首次登录强制改密弹窗 -->
+  <div x-show="currentUser && currentUser.must_change_password" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-[#050814]/92 backdrop-blur-md p-4">
+    <div class="glass-base theme-amber rounded-2xl w-full max-w-md p-6 space-y-4">
+      <div>
+        <h2 class="text-base font-extrabold text-amber-300">首次登录安全提示：请修改初始密码</h2>
+        <p class="text-xs text-slate-400 mt-1">当前账号 <span class="text-white font-mono" x-text="currentUser?.username"></span> 使用的是初始密码，修改完成后即可进入控制台。</p>
+      </div>
+      <div x-show="pwdError" x-cloak class="px-3 py-2 rounded-lg bg-red-950/70 border border-red-500/50 text-red-200 text-xs" x-text="pwdError"></div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-300 mb-1">原密码</label>
+          <input type="password" x-model="pwdForm.old_password" class="w-full px-3.5 py-2 rounded-xl bg-slate-950/90 border border-slate-700 text-white focus:outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <label class="block text-slate-300 mb-1">新密码（至少 6 位，且不能与原密码相同）</label>
+          <input type="password" x-model="pwdForm.new_password" class="w-full px-3.5 py-2 rounded-xl bg-slate-950/90 border border-slate-700 text-white focus:outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <label class="block text-slate-300 mb-1">确认新密码</label>
+          <input type="password" x-model="pwdForm.confirm_password" @keydown.enter="submitChangePassword()" class="w-full px-3.5 py-2 rounded-xl bg-slate-950/90 border border-slate-700 text-white focus:outline-none focus:border-amber-400" />
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button @click="logout()" class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-600 text-xs text-slate-300">退出</button>
+        <button @click="submitChangePassword()" class="flex-1 btn-amber py-2 rounded-xl text-xs font-bold text-white">确认修改并进入</button>
+      </div>
+    </div>
+  </div>
+
+  <div x-show="currentUser && !currentUser.must_change_password" x-cloak class="relative z-10 max-w-7xl mx-auto px-5 py-6 space-y-6">
+    <!-- 顶部主控台 -->
+    <header class="glass-base theme-cyan rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-cyan-400 via-blue-500 to-emerald-400"></div>
+      <div class="flex items-center gap-4">
+        <div class="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center shadow-[0_0_16px_rgba(34,211,238,0.25)]">
+          <i data-lucide="cpu" class="w-6 h-6 text-cyan-300"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-extrabold tracking-wide text-white">PARENTING-KB // NEURAL VECTOR CONSOLE</h1>
+          <p class="text-xs text-slate-400 mt-1 font-mono">
+            ALIAS: <span class="text-emerald-400" x-text="overview.active_alias || 'parenting_kb'"></span>
+            ➔ <span class="text-cyan-300" x-text="overview.active_collection || '未初始化'"></span>
+            <span class="mx-2 text-slate-600">|</span>
+            ENGINE: <span class="text-amber-300" x-text="`${overview.embedding_model} + ${overview.reranker_model}`"></span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 text-xs">
+        <div class="px-3 py-1.5 rounded-lg border flex items-center gap-2"
+          :class="overview.qdrant_healthy ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300' : 'bg-red-950/60 border-red-500/40 text-red-300'">
+          <span class="w-2 h-2 rounded-full" :class="overview.qdrant_healthy ? 'bg-emerald-400 pulse-dot' : 'bg-red-400'"></span>
+          Qdrant: <span x-text="overview.qdrant_healthy ? '在线' : '离线'"></span>
+        </div>
+        <div class="px-3 py-1.5 rounded-lg border flex items-center gap-2"
+          :class="overview.infinity_healthy ? 'bg-amber-950/50 border-amber-500/40 text-amber-300' : 'bg-red-950/60 border-red-500/40 text-red-300'">
+          <span class="w-2 h-2 rounded-full" :class="overview.infinity_healthy ? 'bg-amber-400' : 'bg-red-400'"></span>
+          Infinity GPU: <span x-text="overview.infinity_healthy ? '就绪' : '离线'"></span>
+        </div>
+        <button @click="toggleParticles()"
+          class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-cyan-500/40 text-cyan-300 flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span x-text="particlesEnabled ? '粒子特效: 开' : '粒子特效: 关'"></span>
+        </button>
+        <button @click="refreshAll()"
+          class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-600 text-slate-200">
+          刷新
+        </button>
+        <div class="px-3 py-1.5 rounded-lg bg-slate-900/90 border border-blue-500/40 text-blue-200 flex items-center gap-2">
+          <span x-text="`${currentUser?.display_name || ''} (${currentUser?.username || ''})`"></span>
+          <button @click="logout()" class="text-red-300 hover:text-red-200 underline ml-1">退出</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 4 栏核心 KPI -->
+    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="glass-base theme-cyan rounded-2xl p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-xs text-cyan-300/90 font-medium">
+          <span>已收录权威文档</span>
+          <span class="p-1.5 rounded-lg bg-cyan-500/15 border border-cyan-400/30"><i data-lucide="book-open" class="w-4 h-4 text-cyan-300"></i></span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span class="text-3xl font-black text-white font-mono" x-text="overview.total_documents"></span>
+          <span class="text-xs text-cyan-400">份 PDF/EPUB/MD</span>
+        </div>
+        <div class="mt-3 h-1 w-full bg-slate-800 rounded-full overflow-hidden"><div class="h-full w-full scan-bar"></div></div>
+      </div>
+
+      <div class="glass-base theme-emerald rounded-2xl p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-xs text-emerald-300/90 font-medium">
+          <span>向量索引总分块</span>
+          <span class="p-1.5 rounded-lg bg-emerald-500/15 border border-emerald-400/30"><i data-lucide="layers" class="w-4 h-4 text-emerald-300"></i></span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span class="text-3xl font-black text-emerald-400 font-mono" x-text="overview.total_chunks.toLocaleString()"></span>
+          <span class="text-xs text-slate-400">Dense + Sparse</span>
+        </div>
+        <div class="mt-3 text-[11px] font-mono text-emerald-300/80">Parent-Child · IDF BM25</div>
+      </div>
+
+      <div class="glass-base theme-blue rounded-2xl p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-xs text-blue-300/90 font-medium">
+          <span>MCP 服务接入点</span>
+          <span class="p-1.5 rounded-lg bg-blue-500/15 border border-blue-400/30"><i data-lucide="radio" class="w-4 h-4 text-blue-300"></i></span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span class="text-2xl font-bold text-blue-300 font-mono">/mcp/sse</span>
+        </div>
+        <div class="mt-3 text-[11px] text-blue-200/70" x-text="`活跃别名数: ${Object.keys(overview.aliases || {}).length}`"></div>
+      </div>
+
+      <div class="glass-base theme-amber rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <div class="text-xs text-amber-300/90 font-medium">育儿知识分类分布</div>
+          <div class="text-[11px] text-slate-400 mt-1">实时聚合 Payload</div>
+        </div>
+        <div id="categoryChart" class="w-28 h-24"></div>
+      </div>
+    </section>
+
+    <!-- 算力遥测条: 真实 60s 历史波形 + 坐标轴 + 沿线循环光点 -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- CPU -->
+      <div class="glass-base theme-cyan rounded-2xl p-3.5 space-y-1.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-cyan-300 flex items-center gap-1.5 font-medium"><i data-lucide="cpu" class="w-3.5 h-3.5"></i>CPU 利用率 (%)</span>
+          <span class="font-mono font-bold text-cyan-300" x-text="`${telemetry.cpu_percent}%`"></span>
+        </div>
+        <svg viewBox="0 0 240 62" class="w-full h-14 overflow-visible">
+          <defs><linearGradient id="grad-cpu" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#22d3ee" stop-opacity="0.32"/><stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/></linearGradient></defs>
+          <text x="0" y="9" font-size="8" fill="#64748b" font-family="monospace">100%</text>
+          <line x1="26" y1="6" x2="236" y2="6" stroke="#1e293b" stroke-dasharray="2,2"/>
+          <text x="4" y="29" font-size="8" fill="#64748b" font-family="monospace">50%</text>
+          <line x1="26" y1="26" x2="236" y2="26" stroke="#1e293b" stroke-dasharray="2,2"/>
+          <text x="8" y="48" font-size="8" fill="#64748b" font-family="monospace">0%</text>
+          <line x1="26" y1="46" x2="236" y2="46" stroke="#334155"/>
+          <path :d="buildAreaPath(telemetry.history_cpu, 100)" fill="url(#grad-cpu)"/>
+          <path id="wave-cpu" :d="buildLinePath(telemetry.history_cpu, 100)" fill="none" stroke="#22d3ee" stroke-width="1.8" stroke-linecap="round"/>
+          <circle r="4.5" fill="#22d3ee" opacity="0.35"><animateMotion dur="2.0s" repeatCount="indefinite"><mpath href="#wave-cpu"/></animateMotion></circle>
+          <circle r="2.3" fill="#ecfeff"><animateMotion dur="2.0s" repeatCount="indefinite"><mpath href="#wave-cpu"/></animateMotion></circle>
+          <text x="26" y="58" font-size="8" fill="#64748b" font-family="monospace">-60s</text>
+          <text x="131" y="58" font-size="8" fill="#64748b" font-family="monospace" text-anchor="middle">-30s</text>
+          <text x="236" y="58" font-size="8" fill="#22d3ee" font-family="monospace" text-anchor="end">Now</text>
+        </svg>
+        <div class="text-[10px] font-mono text-slate-500" x-text="`${telemetry.cpu_cores} Cores · 纵轴: 占用率 / 横轴: 近60秒`"></div>
+      </div>
+
+      <!-- RAM -->
+      <div class="glass-base theme-blue rounded-2xl p-3.5 space-y-1.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-blue-300 flex items-center gap-1.5 font-medium"><i data-lucide="memory-stick" class="w-3.5 h-3.5"></i>系统内存 (GB)</span>
+          <span class="font-mono font-bold text-blue-300" x-text="`${telemetry.ram_used_gb} / ${telemetry.ram_total_gb}G`"></span>
+        </div>
+        <svg viewBox="0 0 240 62" class="w-full h-14 overflow-visible">
+          <defs><linearGradient id="grad-ram" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3b82f6" stop-opacity="0.32"/><stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/></linearGradient></defs>
+          <text x="2" y="9" font-size="8" fill="#64748b" font-family="monospace" x-text="`${Math.round(telemetry.ram_total_gb)}G`"></text>
+          <line x1="26" y1="6" x2="236" y2="6" stroke="#1e293b" stroke-dasharray="2,2"/>
+          <text x="2" y="29" font-size="8" fill="#64748b" font-family="monospace" x-text="`${Math.round(telemetry.ram_total_gb/2)}G`"></text>
+          <line x1="26" y1="26" x2="236" y2="26" stroke="#1e293b" stroke-dasharray="2,2"/>
+          <text x="6" y="48" font-size="8" fill="#64748b" font-family="monospace">0G</text>
+          <line x1="26" y1="46" x2="236" y2="46" stroke="#334155"/>
+          <path :d="buildAreaPath(telemetry.history_ram, telemetry.ram_total_gb || 32)" fill="url(#grad-ram)"/>
+          <path id="wave-ram" :d="buildLinePath(telemetry.history_ram, telemetry.ram_total_gb || 32)" fill="none" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round"/>
+          <circle r="4.5" fill="#3b82f6" opacity="0.35"><animateMotion dur="2.3s" repeatCount="indefinite"><mpath href="#wave-ram"/></animateMotion></circle>
+          <circle r="2.3" fill="#eff6ff"><animateMotion dur="2.3s" repeatCount="indefinite"><mpath href="#wave-ram"/></animateMotion></circle>
+          <text x="26" y="58" font-size="8" fill="#64748b" font-family="monospace">-60s</text>
+          <text x="131" y="58" font-size="8" fill="#64748b" font-family="monospace" text-anchor="middle">-30s</text>
+          <text x="236" y="58" font-size="8" fill="#3b82f6" font-family="monospace" text-anchor="end">Now</text>
+        </svg>
+        <div class="text-[10px] font-mono text-slate-500" x-text="`占用 ${telemetry.ram_percent}% · 纵轴: 已用GB / 横轴: 近60秒`"></div>
+      </div>
+
+      <!-- GPU VRAM -->
+      <div class="glass-base theme-emerald rounded-2xl p-3.5 space-y-1.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-emerald-300 flex items-center gap-1.5 font-medium"><i data-lucide="gpu" class="w-3.5 h-3.5"></i>GPU 显存 (GB)</span>
+          <span class="font-mono font-bold text-emerald-300" x-text="telemetry.gpu_available ? `${telemetry.gpu_vram_used_gb} / ${telemetry.gpu_vram_total_gb}G` : 'N/A'"></span>
+        </div>
+        <svg viewBox="0 0 240 62" class="w-full h-14 overflow-visible">
+          <defs><linearGradient id="grad-vram" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10b981" stop-opacity="0.32"/><stop offset="100%" stop-color="#10b981" stop-opacity="0"/></linearGradient></defs>
+          <text x="2" y="9" font-size="8" fill="#64748b" font-family="monospace" x-text="`${Math.round(telemetry.gpu_vram_total_gb || 16)}G`"></text>
+          <line x1="26" y1="6" x2="236" y2="6" stroke="#1e293b" stroke-dasharray="2,2"/>
+          <text x="6" y="29" font-size="8" fill="#64748b" font-family="monospace" x-text="`${Math.round((telemetry.gpu_vram_total_gb || 16)/2)}G`"></text>
+          <line x1="26" y1="26" x2="236" y2="26" stroke="#1e293b" stroke-dasharray="2,2"/>
+          <text x="6" y="48" font-size="8" fill="#64748b" font-family="monospace">0G</text>
+          <line x1="26" y1="46" x2="236" y2="46" stroke="#334155"/>
+          <path :d="buildAreaPath(telemetry.history_vram, telemetry.gpu_vram_total_gb || 16)" fill="url(#grad-vram)"/>
+          <path id="wave-vram" :d="buildLinePath(telemetry.history_vram, telemetry.gpu_vram_total_gb || 16)" fill="none" stroke="#10b981" stroke-width="1.8" stroke-linecap="round"/>
+          <circle r="4.5" fill="#10b981" opacity="0.35"><animateMotion dur="1.9s" repeatCount="indefinite"><mpath href="#wave-vram"/></animateMotion></circle>
+          <circle r="2.3" fill="#ecfdf5"><animateMotion dur="1.9s" repeatCount="indefinite"><mpath href="#wave-vram"/></animateMotion></circle>
+          <text x="26" y="58" font-size="8" fill="#64748b" font-family="monospace">-60s</text>
+          <text x="131" y="58" font-size="8" fill="#64748b" font-family="monospace" text-anchor="middle">-30s</text>
+          <text x="236" y="58" font-size="8" fill="#10b981" font-family="monospace" text-anchor="end">Now</text>
+        </svg>
+        <div class="text-[10px] font-mono text-slate-500" x-text="`${telemetry.gpu_name} · 纵轴: 显存GB / 横轴: 近60秒`"></div>
+      </div>
+
+      <!-- GPU 算力与温度 -->
+      <div class="glass-base theme-amber rounded-2xl p-3.5 space-y-1.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-amber-300 flex items-center gap-1.5 font-medium"><i data-lucide="thermometer" class="w-3.5 h-3.5"></i>GPU 算力 (%)</span>
+          <span class="font-mono font-bold text-amber-300" x-text="telemetry.gpu_available ? `${telemetry.gpu_util_percent}% · ${telemetry.gpu_temp_c}°C` : 'N/A'"></span>
+        </div>
+        <svg viewBox="0 0 240 62" class="w-full h-14 overflow-visible">
+          <defs><linearGradient id="grad-gpu" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f59e0b" stop-opacity="0.32"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></linearGradient></defs>
+          <text x="0" y="9" font-size="8" fill="#64748b" font-family="monospace">100%</text>
+          <line x1="26" y1="6" x2="236" y2="6" stroke="#1e293b" stroke-dasharray="2,2"/>
+          <text x="4" y="29" font-size="8" fill="#64748b" font-family="monospace">50%</text>
+          <line x1="26" y1="26" x2="236" y2="26" stroke="#1e293b" stroke-dasharray="2,2"/>
+          <text x="8" y="48" font-size="8" fill="#64748b" font-family="monospace">0%</text>
+          <line x1="26" y1="46" x2="236" y2="46" stroke="#334155"/>
+          <path :d="buildAreaPath(telemetry.history_gpu_util, 100)" fill="url(#grad-gpu)"/>
+          <path id="wave-gpu" :d="buildLinePath(telemetry.history_gpu_util, 100)" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round"/>
+          <circle r="4.5" fill="#f59e0b" opacity="0.35"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#wave-gpu"/></animateMotion></circle>
+          <circle r="2.3" fill="#fffbeb"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#wave-gpu"/></animateMotion></circle>
+          <text x="26" y="58" font-size="8" fill="#64748b" font-family="monospace">-60s</text>
+          <text x="131" y="58" font-size="8" fill="#64748b" font-family="monospace" text-anchor="middle">-30s</text>
+          <text x="236" y="58" font-size="8" fill="#f59e0b" font-family="monospace" text-anchor="end">Now</text>
+        </svg>
+        <div class="text-[10px] font-mono text-slate-500" x-text="`功耗 ${telemetry.gpu_power_w}W · 纵轴: 负载% / 横轴: 近60秒`"></div>
+      </div>
+    </section>
+
+    <!-- 核心双舱：知识摄入舱 + 版本重刷舱 -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="glass-base theme-cyan rounded-2xl p-5 space-y-4 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-cyan-400 to-sky-500"></div>
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-cyan-200 flex items-center gap-2">
+            <i data-lucide="upload-cloud" class="w-4 h-4 text-cyan-400"></i>
+            知识摄入舱 (Ingest &amp; Upload)
+          </h2>
+          <span class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/30 text-[10px] font-mono text-cyan-300">PDF / EPUB / MD / DOCX</span>
+        </div>
+        <div class="holo-dropzone rounded-xl p-6 text-center cursor-pointer space-y-2"
+          :class="{'drag-active': isDragging}"
+          @click="$refs.fileInput.click()"
+          @dragover.prevent="isDragging=true"
+          @dragleave.prevent="isDragging=false"
+          @drop.prevent="handleDrop($event)">
+          <input type="file" x-ref="fileInput" class="hidden" accept=".pdf,.epub,.md,.markdown,.docx,.txt" @change="selectedFileName = $refs.fileInput.files[0]?.name || ''" />
+          <i data-lucide="file-plus-2" class="w-8 h-8 text-cyan-300 mx-auto"></i>
+          <div class="text-sm font-medium text-slate-100" x-text="selectedFileName ? `已选择: ${selectedFileName}` : '拖拽文档至此全息感应区，或点击选择文件'"></div>
+          <div class="text-xs text-slate-400">自动执行目录树提取、表格保护与父子分块向量化</div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <input type="text" x-model="uploadSourceName" placeholder="可选：自定义来源书名（如 崔玉涛育儿百科）"
+            class="flex-1 min-w-[180px] px-3 py-2 rounded-lg bg-slate-950/80 border border-slate-700 text-xs text-slate-100 focus:outline-none focus:border-cyan-400" />
+          <button @click="uploadAndIngest()" class="btn-cyan px-4 py-2 rounded-lg text-xs font-semibold text-white">上传并刷入</button>
+          <button @click="scanAndIngest()" class="px-3 py-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-xs font-medium">
+            扫描 raw_docs
+          </button>
+        </div>
+      </div>
+
+      <div class="glass-base theme-amber rounded-2xl p-5 space-y-3.5 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-amber-400 to-orange-500"></div>
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-amber-200 flex items-center gap-2">
+            <i data-lucide="refresh-cw" class="w-4 h-4 text-amber-400"></i>
+            向量库全量重刷与版本管理 (Reindex &amp; Alias)
+          </h2>
+          <span class="text-[11px] font-mono text-amber-300/80">零停机切换</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <input type="text" x-model="reindexTarget" placeholder="目标版本名，如 parenting_kb_v2"
+            class="flex-1 px-3 py-2 rounded-lg bg-slate-950/80 border border-slate-700 text-xs font-mono text-amber-200 focus:outline-none focus:border-amber-400" />
+          <label class="flex items-center gap-1.5 text-xs text-slate-300 shrink-0">
+            <input type="checkbox" x-model="autoSwitchAlias" class="rounded bg-slate-800 border-slate-600" />
+            自动切换
+          </label>
+          <button @click="triggerReindex()" class="btn-amber px-4 py-2 rounded-lg text-xs font-semibold text-white shrink-0">
+            新建版本重刷
+          </button>
+        </div>
+        <div class="max-h-36 overflow-y-auto cyber-scroll pr-1 space-y-2">
+          <template x-for="col in overview.collections" :key="col.name">
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl text-xs"
+              :class="col.is_active ? 'bg-emerald-950/40 border border-emerald-500/45' : 'bg-slate-950/60 border border-amber-500/25'">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full" :class="col.is_active ? 'bg-emerald-400' : 'bg-slate-500'"></span>
+                <span class="font-mono font-semibold text-white" x-text="col.name"></span>
+                <span class="text-slate-400" x-text="`(${col.points_count} vectors)`"></span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span x-show="col.is_active" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[10px]">ACTIVE ALIAS</span>
+                <button x-show="!col.is_active" @click="switchAlias(col.name)"
+                  class="px-2 py-1 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px]">设为活跃</button>
+                <button x-show="!col.is_active" @click="deleteCollection(col.name)"
+                  class="px-2 py-1 rounded bg-slate-800 border border-slate-700 text-slate-400 hover:text-red-300 text-[11px]">删除旧版</button>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+    </section>
+
+    <!-- 资产矩阵 + 遥测终端 -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 glass-base theme-blue rounded-2xl p-5 space-y-3 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-blue-400 to-cyan-400"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-blue-200 flex items-center gap-2">
+            <i data-lucide="database" class="w-4 h-4 text-blue-400"></i>
+            已入库知识资产矩阵
+          </h2>
+          <div class="flex items-center gap-2">
+            <input type="text" x-model="docFilterText" @input="docPage=1" placeholder="搜索书名/文件名..."
+              class="px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-700 text-[11px] text-slate-200 w-36 focus:outline-none focus:border-blue-400" />
+            <select x-model="docFilterCat" @change="docPage=1" class="px-2 py-1 rounded-lg bg-slate-950/80 border border-slate-700 text-[11px] text-slate-300">
+              <option value="">全部分类</option>
+              <template x-for="cat in Object.keys(overview.category_stats || {})" :key="cat">
+                <option :value="cat" x-text="cat"></option>
+              </template>
+            </select>
+          </div>
+        </div>
+        <div class="max-h-56 overflow-y-auto cyber-scroll pr-1">
+          <table class="w-full text-left text-xs">
+            <thead class="text-slate-400 border-b border-slate-800 sticky top-0 bg-slate-950/95">
+              <tr>
+                <th class="py-2">来源</th>
+                <th class="py-2">文件</th>
+                <th class="py-2">分块</th>
+                <th class="py-2">分类</th>
+                <th class="py-2 text-right">操作</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/50">
+              <template x-for="doc in pagedDocuments()" :key="doc.doc_id">
+                <tr>
+                  <td class="py-2.5 font-semibold text-white" x-text="doc.source"></td>
+                  <td class="py-2.5 font-mono text-slate-400" x-text="doc.file_name"></td>
+                  <td class="py-2.5 font-mono text-blue-300" x-text="doc.chunk_count"></td>
+                  <td class="py-2.5"><span class="px-2 py-0.5 rounded bg-blue-500/15 text-blue-200 border border-blue-400/30" x-text="doc.categories.join(' / ')"></span></td>
+                  <td class="py-2.5 text-right space-x-1.5">
+                    <button @click="replaceDoc(doc.doc_id)" class="px-2 py-1 rounded bg-blue-500/20 text-blue-200 border border-blue-400/30">重刷</button>
+                    <button @click="deleteDoc(doc.doc_id, doc.source)" class="px-2 py-1 rounded bg-red-950/60 text-red-300 border border-red-800/60">删除</button>
+                  </td>
+                </tr>
+              </template>
+              <tr x-show="filteredDocuments().length === 0">
+                <td colspan="5" class="py-6 text-center text-slate-500">暂无匹配文档</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px] text-slate-400">
+          <span x-text="`共 ${filteredDocuments().length} 份 · 第 ${docPage} / ${totalDocPages()} 页`"></span>
+          <div class="space-x-1.5">
+            <button @click="if(docPage>1) docPage--" class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300">上一页</button>
+            <button @click="if(docPage<totalDocPages()) docPage++" class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300">下一页</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 glass-base theme-emerald rounded-2xl p-5 space-y-3 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-emerald-400 to-teal-400"></div>
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-emerald-200 flex items-center gap-2">
+            <i data-lucide="terminal" class="w-4 h-4 text-emerald-400"></i>
+            异步任务遥测终端
+          </h2>
+          <div class="flex items-center gap-1.5 text-[10px]">
+            <button @click="taskFilter='all'" :class="taskFilter==='all' ? 'bg-emerald-500/25 text-emerald-200 border-emerald-400/40' : 'bg-slate-800 text-slate-400 border-slate-700'" class="px-2 py-0.5 rounded border">全部</button>
+            <button @click="taskFilter='running'" :class="taskFilter==='running' ? 'bg-amber-500/25 text-amber-200 border-amber-400/40' : 'bg-slate-800 text-slate-400 border-slate-700'" class="px-2 py-0.5 rounded border">运行中</button>
+            <button @click="taskFilter='failed'" :class="taskFilter==='failed' ? 'bg-red-500/25 text-red-200 border-red-400/40' : 'bg-slate-800 text-slate-400 border-slate-700'" class="px-2 py-0.5 rounded border">失败</button>
+          </div>
+        </div>
+        <div class="bg-black/65 border border-emerald-500/25 rounded-xl p-3.5 font-mono text-[11px] space-y-2.5 max-h-60 overflow-y-auto cyber-scroll">
+          <template x-for="t in filteredTasks()" :key="t.task_id">
+            <div class="space-y-1 pb-2 border-b border-slate-800/80">
+              <div class="flex items-center justify-between"
+                :class="{'text-emerald-400': t.status==='completed', 'text-amber-300': t.status==='running', 'text-red-400': t.status==='failed', 'text-slate-400': t.status==='pending'}">
+                <span x-text="`> [${t.task_id}] ${t.task_type.toUpperCase()} ${t.status.toUpperCase()}`"></span>
+                <span x-text="`${t.progress}%`"></span>
+              </div>
+              <div class="text-slate-300" x-text="t.error ? t.error : t.message"></div>
+              <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-300" :style="`width: ${t.progress}%`"></div>
+              </div>
+            </div>
+          </template>
+          <div x-show="filteredTasks().length === 0" class="text-slate-500">&gt; 暂无任务日志 · 系统就绪...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 混合检索实验舱 -->
+    <section class="glass-base theme-emerald rounded-2xl p-5 space-y-4 relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500"></div>
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-emerald-200 flex items-center gap-2">
+          <i data-lucide="radar" class="w-4 h-4 text-emerald-400"></i>
+          混合检索实验舱 (Hybrid Dense+Sparse + Rerank Playground)
+        </h2>
+        <span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-mono text-emerald-300">支持多库/别名灰度对比</span>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <input type="text" x-model="searchQuery" @keydown.enter="runSearch()"
+          placeholder="输入育儿测试问题，如：宝宝发烧布洛芬和对乙酰氨基酚怎么用"
+          class="flex-1 min-w-[240px] px-3.5 py-2.5 rounded-xl bg-slate-950/85 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-400" />
+        <select x-model="searchCollection" class="px-3 py-2.5 rounded-xl bg-slate-950/85 border border-emerald-500/40 text-xs text-emerald-300 font-mono">
+          <option value="">目标库: 活跃别名</option>
+          <template x-for="(colName, aliasName) in (overview.aliases || {})" :key="aliasName">
+            <option :value="aliasName" x-text="`别名: ${aliasName} (${colName})`"></option>
+          </template>
+          <template x-for="col in overview.collections" :key="col.name">
+            <option :value="col.name" x-text="`物理库: ${col.name}`"></option>
+          </template>
+        </select>
+        <select x-model="searchAgeStage" class="px-3 py-2.5 rounded-xl bg-slate-950/85 border border-slate-700 text-xs text-slate-200">
+          <option value="">全部月龄</option>
+          <option value="0-3月">0-3月</option>
+          <option value="3-6月">3-6月</option>
+          <option value="6-12月">6-12月</option>
+          <option value="1-3岁">1-3岁</option>
+          <option value="3岁以上">3岁以上</option>
+        </select>
+        <button @click="runSearch()" class="btn-emerald px-5 py-2.5 rounded-xl text-xs font-bold text-white flex items-center gap-1.5">
+          <i data-lucide="zap" class="w-4 h-4"></i>
+          发起混合检索
+        </button>
+      </div>
+
+      <div x-show="searchResult" class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+        <div class="lg:col-span-2 space-y-3 max-h-96 overflow-y-auto cyber-scroll pr-1">
+          <div x-show="searchResult?.low_confidence" class="px-3 py-2 rounded-lg bg-amber-950/70 border border-amber-500/50 text-amber-200 text-xs">
+            警告：最高重排得分低于置信阈值（low_confidence=true），Agent 将拒绝据此编造回答。
+          </div>
+          <template x-for="(hit, i) in (searchResult?.hits || [])" :key="hit.parent_id + i">
+            <div class="bg-slate-950/75 border border-emerald-500/30 rounded-xl p-4 space-y-2 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-cyan-300 font-semibold" x-text="`#${i+1} ${hit.source}${hit.chapter_path ? ' · ' + hit.chapter_path : ''}${hit.page_number ? ' · P.' + hit.page_number : ''}`"></span>
+                <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono" x-text="`Rerank: ${hit.score.toFixed(4)}`"></span>
+              </div>
+              <p class="text-slate-300 whitespace-pre-wrap leading-relaxed" x-text="hit.text"></p>
+            </div>
+          </template>
+        </div>
+        <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
+          <div class="text-xs text-slate-400 mb-2">Top-K 重排置信度对比</div>
+          <div id="scoreChart" class="w-full h-44"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 家庭账号与会话隔离管理模块 -->
+    <section class="glass-base theme-blue rounded-2xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="p-1.5 rounded-lg bg-blue-500/15 border border-blue-400/40 text-blue-300">
+            <i data-lucide="users" class="w-4 h-4"></i>
+          </span>
+          <div>
+            <h2 class="text-sm font-bold text-white">家庭账号管理与权限控制</h2>
+            <p class="text-[11px] text-slate-400">每个账号在 /chat 拥有完全独立的会话历史与宝宝档案；仅 admin 角色可登录本后台</p>
+          </div>
+        </div>
+        <button @click="openCreateUserModal()" class="btn-cyan px-3.5 py-1.5 rounded-xl text-xs font-bold text-white">
+          + 新增家庭账号
+        </button>
+      </div>
+
+      <div class="max-h-72 overflow-y-auto cyber-scroll rounded-xl border border-slate-800">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-950/90 text-slate-400 sticky top-0">
+            <tr>
+              <th class="px-3.5 py-2.5">用户名</th>
+              <th class="px-3.5 py-2.5">显示名</th>
+              <th class="px-3.5 py-2.5">角色</th>
+              <th class="px-3.5 py-2.5">状态</th>
+              <th class="px-3.5 py-2.5">独立会话数</th>
+              <th class="px-3.5 py-2.5">最近登录</th>
+              <th class="px-3.5 py-2.5 text-right">操作</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/80 bg-slate-950/40">
+            <template x-for="u in users" :key="u.id">
+              <tr class="hover:bg-slate-900/60">
+                <td class="px-3.5 py-2.5 font-mono text-cyan-300 font-semibold" x-text="u.username"></td>
+                <td class="px-3.5 py-2.5 text-slate-200" x-text="u.display_name"></td>
+                <td class="px-3.5 py-2.5">
+                  <span class="px-2 py-0.5 rounded text-[11px] font-mono"
+                    :class="u.role === 'admin' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-blue-500/20 text-blue-300 border border-blue-500/40'"
+                    x-text="u.role === 'admin' ? '管理员 (admin)' : '家庭成员 (member)'"></span>
+                </td>
+                <td class="px-3.5 py-2.5">
+                  <span class="px-2 py-0.5 rounded text-[11px]"
+                    :class="u.is_active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'"
+                    x-text="u.is_active ? (u.must_change_password ? '待改初密' : '正常') : '已禁用'"></span>
+                </td>
+                <td class="px-3.5 py-2.5 font-mono text-slate-300" x-text="u.session_count ?? 0"></td>
+                <td class="px-3.5 py-2.5 font-mono text-[11px] text-slate-400" x-text="u.last_login_at ? u.last_login_at.slice(0, 19).replace('T', ' ') : '从未登录'"></td>
+                <td class="px-3.5 py-2.5 text-right space-x-1.5 whitespace-nowrap">
+                  <button @click="toggleUserRole(u)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-blue-300">切换角色</button>
+                  <button @click="toggleUserActive(u)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-300" x-text="u.is_active ? '禁用' : '启用'"></button>
+                  <button @click="resetUserPassword(u)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300">重置密码</button>
+                  <button x-show="u.id !== currentUser?.id" @click="deleteUser(u)" class="px-2 py-1 rounded bg-red-950/70 hover:bg-red-900/70 text-red-300">删除</button>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- 新增账号弹窗 -->
+  <div x-show="createUserOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" @click.self="createUserOpen = false">
+    <div class="glass-base theme-cyan rounded-2xl w-full max-w-md p-5 space-y-4 text-xs">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-white">新增家庭账号</h3>
+        <button @click="createUserOpen = false" class="text-slate-400 hover:text-white text-lg">&times;</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-slate-300 mb-1">用户名（登录用，字母/数字）</label>
+          <input type="text" x-model="newUserForm.username" placeholder="例如：grandma" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
+        </div>
+        <div>
+          <label class="block text-slate-300 mb-1">显示名</label>
+          <input type="text" x-model="newUserForm.display_name" placeholder="例如：外婆 / 奶奶" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-300 mb-1">初始密码（≥6位）</label>
+            <input type="text" x-model="newUserForm.password" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">角色</label>
+            <select x-model="newUserForm.role" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+              <option value="member">家庭成员 (member)</option>
+              <option value="admin">管理员 (admin)</option>
+            </select>
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-slate-300">
+          <input type="checkbox" x-model="newUserForm.must_change_password" />
+          <span>要求首次登录时强制修改初始密码</span>
+        </label>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+        <button @click="createUserOpen = false" class="px-3.5 py-1.5 rounded-lg bg-slate-800 text-slate-300">取消</button>
+        <button @click="submitCreateUser()" class="btn-cyan px-4 py-1.5 rounded-lg text-white font-bold">创建账号</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function adminApp() {
+      return {
+        particlesEnabled: true,
+        isDragging: false,
+        selectedFileName: '',
+        overview: { qdrant_healthy: false, infinity_healthy: false, active_alias: '', active_collection: '', aliases: {}, embedding_model: '', reranker_model: '', total_documents: 0, total_chunks: 0, category_stats: {}, collections: [] },
+        telemetry: { cpu_percent: 0, cpu_cores: 16, ram_used_gb: 0, ram_total_gb: 32, ram_percent: 0, gpu_available: false, gpu_name: '', gpu_vram_used_gb: 0, gpu_vram_total_gb: 16, gpu_util_percent: 0, gpu_temp_c: 0, gpu_power_w: 0, history_cpu: [], history_ram: [], history_vram: [], history_gpu_util: [] },
+        documents: [],
+        tasks: [],
+        taskFilter: 'all',
+        docFilterText: '',
+        docFilterCat: '',
+        docPage: 1,
+        docPageSize: 8,
+        uploadSourceName: '',
+        reindexTarget: 'parenting_kb_v2',
+        autoSwitchAlias: true,
+        searchQuery: '',
+        searchCollection: '',
+        searchAgeStage: '',
+        searchResult: null,
+        catChart: null,
+        scoreChart: null,
+        authReady: false,
+        authBusy: false,
+        authError: '',
+        currentUser: null,
+        loginForm: { username: '', password: '' },
+        pwdForm: { old_password: '', new_password: '', confirm_password: '' },
+        pwdError: '',
+        users: [],
+        createUserOpen: false,
+        newUserForm: { username: '', display_name: '', password: '123456', role: 'member', must_change_password: true },
+        _pollStarted: false,
+
+        async init() {
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+          this.initParticles();
+          await this.checkAuth();
+        },
+        async checkAuth() {
+          try {
+            const res = await fetch('/api/v1/admin/auth/me');
+            if (res.ok) {
+              const data = await res.json();
+              this.currentUser = data.user;
+              if (!this.currentUser.must_change_password) {
+                await this.startDashboard();
+              }
+            } else {
+              this.currentUser = null;
+            }
+          } catch {
+            this.currentUser = null;
+          } finally {
+            this.authReady = true;
+            this.$nextTick(() => { if (typeof lucide !== 'undefined') lucide.createIcons(); });
+          }
+        },
+        async startDashboard() {
+          await Promise.all([this.refreshAll(), this.fetchTelemetry()]);
+          if (!this._pollStarted) {
+            this._pollStarted = true;
+            setInterval(() => { if (this.currentUser && !this.currentUser.must_change_password) this.fetchTasks(); }, 2000);
+            setInterval(() => { if (this.currentUser && !this.currentUser.must_change_password) this.fetchTelemetry(); }, 2000);
+          }
+        },
+        async submitLogin() {
+          this.authError = '';
+          this.authBusy = true;
+          try {
+            const res = await fetch('/api/v1/admin/auth/login', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(this.loginForm)
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              this.authError = data.detail || '登录失败';
+              return;
+            }
+            this.currentUser = data.user;
+            this.loginForm.password = '';
+            if (!this.currentUser.must_change_password) {
+              await this.startDashboard();
+            }
+          } catch (e) {
+            this.authError = '网络异常: ' + e.message;
+          } finally {
+            this.authBusy = false;
+          }
+        },
+        async submitChangePassword() {
+          this.pwdError = '';
+          if (this.pwdForm.new_password.length < 6) {
+            this.pwdError = '新密码长度至少 6 位';
+            return;
+          }
+          if (this.pwdForm.new_password !== this.pwdForm.confirm_password) {
+            this.pwdError = '两次输入的新密码不一致';
+            return;
+          }
+          const res = await fetch('/api/v1/admin/auth/change-password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              old_password: this.pwdForm.old_password,
+              new_password: this.pwdForm.new_password
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            this.pwdError = data.detail || '修改密码失败';
+            return;
+          }
+          this.currentUser = data.user;
+          this.pwdForm = { old_password: '', new_password: '', confirm_password: '' };
+          await this.startDashboard();
+        },
+        async logout() {
+          await fetch('/api/v1/admin/auth/logout', { method: 'POST' });
+          this.currentUser = null;
+          this.users = [];
+        },
+        async fetchUsers() {
+          const res = await fetch('/api/v1/admin/users');
+          if (res.ok) {
+            const data = await res.json();
+            this.users = data.items || [];
+          }
+        },
+        openCreateUserModal() {
+          this.newUserForm = { username: '', display_name: '', password: '123456', role: 'member', must_change_password: true };
+          this.createUserOpen = true;
+        },
+        async submitCreateUser() {
+          const res = await fetch('/api/v1/admin/users', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(this.newUserForm)
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) return alert(data.detail || '创建失败');
+          this.createUserOpen = false;
+          await this.fetchUsers();
+        },
+        async toggleUserRole(u) {
+          const nextRole = u.role === 'admin' ? 'member' : 'admin';
+          if (!confirm(`确认将「${u.display_name} (${u.username})」角色切换为 ${nextRole}？`)) return;
+          const res = await fetch(`/api/v1/admin/users/${u.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ role: nextRole })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) return alert(data.detail || '操作失败');
+          await this.fetchUsers();
+        },
+        async toggleUserActive(u) {
+          const res = await fetch(`/api/v1/admin/users/${u.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ is_active: !u.is_active })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) return alert(data.detail || '操作失败');
+          await this.fetchUsers();
+        },
+        async resetUserPassword(u) {
+          const pwd = prompt(`为「${u.display_name} (${u.username})」输入新初始密码（至少6位，用户下次登录需强制修改）：`, '123456');
+          if (!pwd || !pwd.trim()) return;
+          const res = await fetch(`/api/v1/admin/users/${u.id}/reset-password`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ new_password: pwd.trim(), must_change_password: true })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) return alert(data.detail || '重置失败');
+          alert('密码已重置，对方下次登录将强制修改密码');
+          await this.fetchUsers();
+        },
+        async deleteUser(u) {
+          if (!confirm(`确认删除账号「${u.display_name} (${u.username})」及其所有独立会话记录？`)) return;
+          const res = await fetch(`/api/v1/admin/users/${u.id}`, { method: 'DELETE' });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) return alert(data.detail || '删除失败');
+          await this.fetchUsers();
+        },
+        async initParticles() {
+          if (typeof tsParticles === 'undefined') return;
+          await tsParticles.load("tsparticles", {
+            fpsLimit: 60,
+            particles: {
+              number: { value: 40, density: { enable: true, area: 900 } },
+              color: { value: ["#22d3ee", "#3b82f6", "#10b981", "#f59e0b"] },
+              links: { enable: true, distance: 135, color: "#38bdf8", opacity: 0.14, width: 1 },
+              move: { enable: true, speed: 0.8 },
+              opacity: { value: 0.35 },
+              size: { value: { min: 1.2, max: 2.5 } }
+            },
+            interactivity: {
+              events: { onHover: { enable: true, mode: "grab" } },
+              modes: { grab: { distance: 145, links: { opacity: 0.45 } } }
+            }
+          });
+        },
+        toggleParticles() {
+          this.particlesEnabled = !this.particlesEnabled;
+          document.getElementById("tsparticles").style.display = this.particlesEnabled ? "block" : "none";
+        },
+        buildLinePath(arr, maxVal) {
+          if (!arr || arr.length === 0) return "M26,46 L236,46";
+          const pts = arr.length === 1 ? [arr[0], arr[0]] : arr;
+          const stepX = 210 / (pts.length - 1);
+          const safeMax = maxVal > 0 ? maxVal : 1;
+          return pts.map((v, i) => {
+            const x = (26 + i * stepX).toFixed(1);
+            const ratio = Math.max(0, Math.min(1, v / safeMax));
+            const y = (46 - ratio * 40).toFixed(1);
+            return `${i === 0 ? 'M' : 'L'}${x},${y}`;
+          }).join(' ');
+        },
+        buildAreaPath(arr, maxVal) {
+          const line = this.buildLinePath(arr, maxVal);
+          return `${line} L236,46 L26,46 Z`;
+        },
+        async refreshAll() {
+          await Promise.all([this.fetchOverview(), this.fetchDocuments(), this.fetchTasks(), this.fetchUsers()]);
+        },
+        async fetchTelemetry() {
+          const res = await fetch('/api/v1/admin/telemetry');
+          if (res.ok) this.telemetry = await res.json();
+        },
+        async fetchOverview() {
+          const res = await fetch('/api/v1/admin/overview');
+          if (res.ok) {
+            this.overview = await res.json();
+            this.renderCategoryChart();
+          }
+        },
+        async fetchDocuments() {
+          const res = await fetch('/api/v1/documents');
+          if (res.ok) this.documents = await res.json();
+        },
+        async fetchTasks() {
+          const res = await fetch('/api/v1/admin/tasks');
+          if (res.ok) {
+            const prevRunning = this.tasks.some(t => t.status === 'running' || t.status === 'pending');
+            this.tasks = await res.json();
+            const nowRunning = this.tasks.some(t => t.status === 'running' || t.status === 'pending');
+            if (prevRunning && !nowRunning) this.refreshAll();
+          }
+        },
+        renderCategoryChart() {
+          const el = document.getElementById('categoryChart');
+          if (!el || typeof echarts === 'undefined') return;
+          if (!this.catChart) this.catChart = echarts.init(el);
+          const stats = this.overview.category_stats || {};
+          const colors = ['#22d3ee', '#10b981', '#3b82f6', '#f59e0b', '#38bdf8', '#34d399'];
+          const data = Object.entries(stats).map(([name, value], idx) => ({
+            name, value, itemStyle: { color: colors[idx % colors.length] }
+          }));
+          this.catChart.setOption({
+            tooltip: { trigger: 'item' },
+            series: [{ type: 'pie', radius: ['55%', '85%'], label: { show: false }, data: data.length ? data : [{ name: '暂无数据', value: 1, itemStyle: { color: '#1e293b' } }] }]
+          });
+        },
+        renderScoreChart(hits) {
+          const el = document.getElementById('scoreChart');
+          if (!el || typeof echarts === 'undefined') return;
+          if (!this.scoreChart) this.scoreChart = echarts.init(el);
+          this.scoreChart.setOption({
+            grid: { left: 28, right: 12, top: 10, bottom: 20 },
+            xAxis: { type: 'category', data: hits.map((_, i) => `#${i+1}`), axisLabel: { color: '#94a3b8', fontSize: 10 } },
+            yAxis: { type: 'value', max: 1, splitLine: { lineStyle: { color: '#1e293b' } }, axisLabel: { color: '#64748b', fontSize: 9 } },
+            series: [{
+              type: 'bar', barWidth: '45%',
+              data: hits.map(h => ({
+                value: Number(h.score.toFixed(3)),
+                itemStyle: { color: h.score >= 0.5 ? '#10b981' : (h.score >= 0.25 ? '#22d3ee' : '#64748b'), borderRadius: [4, 4, 0, 0] }
+              }))
+            }]
+          });
+        },
+        filteredDocuments() {
+          return this.documents.filter(d => {
+            const matchText = !this.docFilterText || d.source.includes(this.docFilterText) || d.file_name.includes(this.docFilterText);
+            const matchCat = !this.docFilterCat || (d.categories || []).includes(this.docFilterCat);
+            return matchText && matchCat;
+          });
+        },
+        totalDocPages() { return Math.max(1, Math.ceil(this.filteredDocuments().length / this.docPageSize)); },
+        pagedDocuments() {
+          const start = (this.docPage - 1) * this.docPageSize;
+          return this.filteredDocuments().slice(start, start + this.docPageSize);
+        },
+        filteredTasks() {
+          if (this.taskFilter === 'running') return this.tasks.filter(t => t.status === 'running' || t.status === 'pending');
+          if (this.taskFilter === 'failed') return this.tasks.filter(t => t.status === 'failed');
+          return this.tasks;
+        },
+        handleDrop(e) {
+          this.isDragging = false;
+          const files = e.dataTransfer?.files;
+          if (files && files.length > 0) {
+            this.$refs.fileInput.files = files;
+            this.selectedFileName = files[0].name;
+          }
+        },
+        async uploadAndIngest() {
+          const file = this.$refs.fileInput.files[0];
+          if (!file) return alert('请先选择或拖拽要上传的文档');
+          const fd = new FormData();
+          fd.append('file', file);
+          if (this.uploadSourceName.trim()) fd.append('source_name', this.uploadSourceName.trim());
+          fd.append('auto_ingest', 'true');
+          const res = await fetch('/api/v1/admin/upload', { method: 'POST', body: fd });
+          if (!res.ok) return alert('上传失败: ' + await res.text());
+          this.$refs.fileInput.value = '';
+          this.selectedFileName = '';
+          await this.fetchTasks();
+        },
+        async scanAndIngest() {
+          await fetch('/api/v1/admin/ingest', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}' });
+          await this.fetchTasks();
+        },
+        async replaceDoc(docId) {
+          await fetch(`/api/v1/admin/replace/${docId}`, { method: 'POST' });
+          await this.fetchTasks();
+        },
+        async deleteDoc(docId, source) {
+          if (!confirm(`确认从当前知识库删除「${source}」的所有向量片段？`)) return;
+          await fetch(`/api/v1/admin/documents/${docId}`, { method: 'DELETE' });
+          await this.refreshAll();
+        },
+        async triggerReindex() {
+          if (!this.reindexTarget.trim()) return alert('请输入目标 Collection 名称');
+          await fetch('/api/v1/admin/reindex', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ target_collection: this.reindexTarget.trim(), auto_switch_alias: this.autoSwitchAlias })
+          });
+          await this.fetchTasks();
+        },
+        async switchAlias(colName) {
+          if (!confirm(`确认将活跃别名切换至 ${colName}？`)) return;
+          await fetch('/api/v1/admin/alias/switch', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ target_collection: colName, delete_old: false })
+          });
+          await this.refreshAll();
+        },
+        async deleteCollection(colName) {
+          if (!confirm(`确认永久删除旧版 Collection「${colName}」？`)) return;
+          const res = await fetch(`/api/v1/admin/collections/${colName}`, { method: 'DELETE' });
+          if (!res.ok) return alert('删除失败: ' + await res.text());
+          await this.refreshAll();
+        },
+        async runSearch() {
+          if (!this.searchQuery.trim()) return;
+          const res = await fetch('/api/v1/search', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+              query: this.searchQuery.trim(),
+              collection_name: this.searchCollection || null,
+              age_stage: this.searchAgeStage || null,
+              top_k: 5,
+              use_rerank: true
+            })
+          });
+          if (res.ok) {
+            this.searchResult = await res.json();
+            this.$nextTick(() => this.renderScoreChart(this.searchResult.hits || []));
+          }
+        }
+      };
+    }
+  </script>
+</body>
+</html>

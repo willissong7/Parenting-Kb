@@ -1,0 +1,5 @@
+FROM michaelf34/infinity:latest
+
+# 升级 transformers 支持 Qwen3 架构，并移除与 transformers>=4.49 冲突的 optimum
+RUN /app/.venv/bin/pip install --no-cache-dir -i https://pypi.tuna.tsinghua.edu.cn/simple "transformers>=4.51.0,<5.0.0" && \
+    /app/.venv/bin/pip uninstall -y optimum

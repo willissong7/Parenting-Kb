@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>育儿智能问答助手 · Parenting KB</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>
+    [x-cloak] { display: none !important; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+    .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .thin-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Clean light-mode markdown typography (ChatGPT / DeepSeek inspired) */
+    .md-body { font-size: 15px; line-height: 1.75; color: #1e293b; word-break: break-word; }
+    .md-body p { margin: 0.55em 0; }
+    .md-body p:first-child { margin-top: 0; }
+    .md-body p:last-child { margin-bottom: 0; }
+    .md-body h1, .md-body h2, .md-body h3 { font-weight: 700; color: #0f172a; margin: 1.1em 0 0.45em; line-height: 1.4; }
+    .md-body h1 { font-size: 1.25rem; }
+    .md-body h2 { font-size: 1.1rem; }
+    .md-body h3 { font-size: 1rem; }
+    .md-body ul { list-style-type: disc; padding-left: 1.4em; margin: 0.5em 0; }
+    .md-body ol { list-style-type: decimal; padding-left: 1.4em; margin: 0.5em 0; }
+    .md-body li { margin: 0.25em 0; }
+    .md-body strong { font-weight: 650; color: #0f172a; }
+    .md-body blockquote {
+      border-left: 3px solid #2563eb;
+      background: #f8fafc;
+      padding: 0.5em 0.9em;
+      margin: 0.7em 0;
+      border-radius: 0 8px 8px 0;
+      color: #475569;
+    }
+    .md-body code {
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 0.12em 0.4em;
+      border-radius: 5px;
+      font-size: 0.88em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .md-body pre {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 0.85em 1em;
+      overflow-x: auto;
+      margin: 0.75em 0;
+    }
+    .md-body pre code { background: transparent; padding: 0; }
+    .md-body table { width: 100%; border-collapse: collapse; margin: 0.8em 0; font-size: 0.9em; }
+    .md-body th, .md-body td { border: 1px solid #e2e8f0; padding: 0.5em 0.75em; text-align: left; }
+    .md-body th { background: #f8fafc; font-weight: 600; color: #0f172a; }
+    .md-body hr { border: 0; border-top: 1px solid #e2e8f0; margin: 1em 0; }
+
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+    .typing-dot { animation: blink 1.1s infinite ease-in-out; }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex bg-white text-slate-900" x-data="chatApp()" x-init="init()">
+
+  <!-- Light-Theme Login Screen -->
+  <div x-show="authReady && !currentUser" x-cloak
+       class="fixed inset-0 z-50 bg-slate-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-lg p-6 space-y-5">
+      <div class="text-center space-y-1.5">
+        <div class="w-11 h-11 mx-auto rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 12h.01"/><path d="M15 12h.01"/><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/>
+            <path d="M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"/>
+          </svg>
+        </div>
+        <h1 class="text-lg font-bold text-slate-900">育儿智能问答助手</h1>
+        <p class="text-xs text-slate-500">请登录您的家庭账号以同步独立历史会话</p>
+      </div>
+
+      <div x-show="authError" x-cloak class="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs" x-text="authError"></div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-700 font-medium mb-1">用户名</label>
+          <input type="text" x-model="loginForm.username" @keydown.enter="submitLogin()"
+                 placeholder="输入用户名（如 willis / nami）"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+        </div>
+        <div>
+          <label class="block text-slate-700 font-medium mb-1">密码</label>
+          <input type="password" x-model="loginForm.password" @keydown.enter="submitLogin()"
+                 placeholder="输入密码"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+        </div>
+      </div>
+
+      <button type="button" @click="submitLogin()" :disabled="authBusy"
+              class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-semibold shadow-xs transition">
+        <span x-text="authBusy ? '登录中...' : '登录'"></span>
+      </button>
+      <div class="text-center text-[11px] text-slate-400">
+        初始账号首次登录时将引导修改密码，保障家庭隐私隔离
+      </div>
+    </div>
+  </div>
+
+  <!-- Forced First-Login or Voluntary Change Password Modal -->
+  <div x-show="currentUser && (currentUser.must_change_password || changePwdModalOpen)" x-cloak
+       class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4"
+       @click.self="if (!currentUser?.must_change_password) changePwdModalOpen = false">
+    <div class="w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-xl p-6 space-y-4">
+      <div>
+        <h2 class="text-base font-bold text-slate-900"
+            x-text="currentUser?.must_change_password ? '首次登录请修改初始密码' : '修改登录密码'"></h2>
+        <p class="text-xs text-slate-500 mt-1"
+           x-text="currentUser?.must_change_password ? '为了保障您的个人会话安全，请先设置一个新密码后再开始使用。' : ('当前账号：' + (currentUser?.username || ''))"></p>
+      </div>
+      <div x-show="pwdError" x-cloak class="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs" x-text="pwdError"></div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-700 font-medium mb-1">原密码</label>
+          <input type="password" x-model="pwdForm.old_password" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label class="block text-slate-700 font-medium mb-1">新密码（至少 6 位，不能与原密码相同）</label>
+          <input type="password" x-model="pwdForm.new_password" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label class="block text-slate-700 font-medium mb-1">确认新密码</label>
+          <input type="password" x-model="pwdForm.confirm_password" @keydown.enter="submitChangePassword()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-blue-500" />
+        </div>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button x-show="!currentUser?.must_change_password" type="button" @click="changePwdModalOpen = false"
+                class="px-4 py-2 rounded-xl border border-slate-200 text-xs text-slate-600 hover:bg-slate-50">取消</button>
+        <button x-show="currentUser?.must_change_password" type="button" @click="logout()"
+                class="px-4 py-2 rounded-xl border border-slate-200 text-xs text-slate-600 hover:bg-slate-50">退出</button>
+        <button type="button" @click="submitChangePassword()"
+                class="flex-1 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">确认修改</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div x-show="mobileSidebarOpen" x-cloak @click="mobileSidebarOpen = false"
+       class="fixed inset-0 bg-slate-900/25 z-30 md:hidden"></div>
+
+  <!-- Left Collapsible Sidebar (#F8FAFC) -->
+  <aside
+    :class="[
+      sidebarOpen ? 'w-64' : 'w-0 md:w-0 overflow-hidden border-r-0',
+      mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+    ]"
+    class="fixed md:static inset-y-0 left-0 z-40 bg-slate-50 border-r border-slate-200 flex flex-col transition-all duration-200 shrink-0">
+
+    <!-- Sidebar Header -->
+    <div class="p-3.5 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 12h.01"/><path d="M15 12h.01"/><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/>
+            <path d="M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="text-sm font-bold text-slate-900 truncate">育儿知识助手</div>
+          <div class="text-[11px] text-slate-500 truncate">本地权威循证 RAG</div>
+        </div>
+      </div>
+      <button @click="sidebarOpen = false; mobileSidebarOpen = false" title="收起侧栏"
+              class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+      </button>
+    </div>
+
+    <!-- New Chat Button -->
+    <div class="px-3 pb-2.5 shrink-0">
+      <button @click="startNewChat()"
+              class="w-full py-2 px-3 rounded-xl bg-white hover:bg-blue-50 text-slate-800 hover:text-blue-700 border border-slate-200 hover:border-blue-300 shadow-xs text-xs font-semibold flex items-center justify-center gap-2 transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+        开启新对话
+      </button>
+    </div>
+
+    <!-- Baby Profile Card -->
+    <div class="px-3 pb-3 shrink-0">
+      <button @click="openProfileModal()"
+              class="w-full text-left p-2.5 rounded-xl bg-white border border-slate-200 hover:border-blue-300 transition group">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold text-blue-700 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full" :class="profile.age_stage ? 'bg-emerald-500' : 'bg-slate-300'"></span>
+            宝宝档案
+          </span>
+          <span x-show="profile.is_stale" x-cloak class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 font-medium">建议更新</span>
+          <span x-show="!profile.is_stale" class="text-[11px] text-slate-400 group-hover:text-blue-600">编辑</span>
+        </div>
+        <div class="mt-1 text-xs text-slate-700 font-medium truncate"
+             x-text="profileSummaryText()"></div>
+        <div x-show="profile.allergies" x-cloak class="mt-0.5 text-[11px] text-amber-700 truncate"
+             x-text="'过敏：' + profile.allergies"></div>
+      </button>
+    </div>
+
+    <!-- Session Search -->
+    <div class="px-3 pb-2 shrink-0">
+      <div class="relative">
+        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" x-model="sessionSearch" @input.debounce.250ms="loadSessions()"
+               placeholder="搜索历史对话..."
+               class="w-full pl-8 pr-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-700 placeholder-slate-400 focus:outline-none focus:border-blue-400" />
+      </div>
+    </div>
+
+    <!-- Date-Grouped Session List -->
+    <div class="flex-1 overflow-y-auto thin-scroll px-2.5 py-1 space-y-3">
+      <template x-if="groupedSessions().length === 0">
+        <div class="text-center py-8 text-xs text-slate-400">暂无历史对话</div>
+      </template>
+
+      <template x-for="group in groupedSessions()" :key="group.label">
+        <div>
+          <div class="px-2 py-1 text-[11px] font-semibold text-slate-400" x-text="group.label"></div>
+          <div class="space-y-0.5">
+            <template x-for="s in group.items" :key="s.id">
+              <div @click="selectSession(s.id)"
+                   :class="currentSessionId === s.id ? 'bg-blue-50/90 text-blue-700 font-medium' : 'text-slate-700 hover:bg-slate-200/60'"
+                   class="group flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-lg cursor-pointer text-xs transition">
+                <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                  <span x-show="s.pinned" class="text-amber-500 shrink-0" title="已置顶">★</span>
+                  <span class="truncate" x-text="s.title || '新对话'"></span>
+                </div>
+                <div class="hidden group-hover:flex items-center gap-0.5 shrink-0" @click.stop>
+                  <button @click="togglePinSession(s)" :title="s.pinned ? '取消置顶' : '置顶'"
+                          class="p-1 rounded hover:bg-white text-slate-400 hover:text-amber-500">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+                  </button>
+                  <button @click="renameSession(s)" title="重命名"
+                          class="p-1 rounded hover:bg-white text-slate-400 hover:text-blue-600">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  </button>
+                  <button @click="deleteSession(s.id)" title="删除"
+                          class="p-1 rounded hover:bg-white text-slate-400 hover:text-red-600">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                  </button>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+      </template>
+    </div>
+
+    <!-- Sidebar Footer: User Account, Live Health & Admin Link -->
+    <div class="p-3 border-t border-slate-200 bg-slate-50/90 space-y-2.5 shrink-0 text-[11px]">
+      <!-- Current User Info -->
+      <div x-show="currentUser" x-cloak class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-slate-200">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-7 h-7 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center shrink-0 text-xs"
+               x-text="(currentUser?.display_name || currentUser?.username || 'U').slice(0, 1)"></div>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-slate-800 truncate" x-text="currentUser?.display_name || currentUser?.username"></div>
+            <div class="text-[10px] text-slate-400 truncate" x-text="currentUser?.role === 'admin' ? '管理员' : '家庭成员'"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button @click="pwdError=''; pwdForm={old_password:'',new_password:'',confirm_password:''}; changePwdModalOpen=true"
+                  title="修改密码" class="px-1.5 py-1 rounded-md text-slate-500 hover:text-blue-600 hover:bg-slate-100">改密</button>
+          <button @click="logout()" title="退出登录"
+                  class="px-1.5 py-1 rounded-md text-slate-500 hover:text-red-600 hover:bg-red-50">退出</button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-slate-600 px-0.5">
+        <span class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full" :class="status.llm_server ? 'bg-emerald-500' : 'bg-red-500'"></span>
+          LLM <span class="text-slate-400" x-text="status.llm_server ? '在线' : '离线'"></span>
+        </span>
+        <span class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full" :class="status.kb_server ? 'bg-emerald-500' : 'bg-red-500'"></span>
+          知识库 <span class="text-slate-400" x-text="status.kb_server ? '已连' : '离线'"></span>
+        </span>
+      </div>
+      <a x-show="currentUser?.role === 'admin'" x-cloak :href="adminUrl" target="_blank"
+         class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-blue-300 text-slate-600 hover:text-blue-700 transition">
+        <span>打开知识库管理台 (/admin)</span>
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex flex-col min-w-0 bg-white">
+    <!-- Slim Top Bar -->
+    <header class="h-13 px-4 py-2.5 border-b border-slate-100 flex items-center justify-between gap-3 shrink-0 bg-white/95 backdrop-blur">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button x-show="!sidebarOpen" @click="sidebarOpen = true" title="展开侧栏"
+                class="hidden md:inline-flex p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+        </button>
+        <button @click="mobileSidebarOpen = true" title="打开菜单"
+                class="md:hidden p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+        <span class="text-sm font-semibold text-slate-800 truncate" x-text="currentTitle || '新对话'"></span>
+        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600"
+              x-text="status.model || 'Qwen3-8B-Q4_K_M'"></span>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button x-show="messages.length > 0" x-cloak @click="exportMarkdown()"
+                class="px-2.5 py-1 rounded-lg border border-slate-200 hover:border-slate-300 text-xs text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          导出记录
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable Chat Stream -->
+    <main id="chatBox" class="flex-1 overflow-y-auto thin-scroll">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- Welcome Empty State (ChatGPT / Gemini Style) -->
+        <template x-if="messages.length === 0">
+          <div class="pt-10 pb-6 flex flex-col items-center text-center">
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center mb-4">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 12h.01"/><path d="M15 12h.01"/><path d="M10 16c.5.3 1.2.5 2 .5s1.5-.2 2-.5"/>
+                <path d="M19 6.3a9 9 0 0 1 1.8 3.9 2 2 0 0 1 0 3.6 9 9 0 0 1-17.6 0 2 2 0 0 1 0-3.6A9 9 0 0 1 12 3c2 0 3.5 1.1 3.5 2.5s-.9 2.5-2 2.5c-.8 0-1.5-.4-1.5-1"/>
+              </svg>
+            </div>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">今天想了解什么育儿问题？</h1>
+            <p class="mt-2 text-sm text-slate-500 max-w-lg">
+              优先检索本地《崔玉涛育儿百科》等权威资料并标注出处页码，支持多轮追问、宝宝档案上下文与儿科安全预警。
+            </p>
+
+            <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3 w-full text-left">
+              <template x-for="card in presetCards" :key="card.title">
+                <button @click="askPreset(card.prompt)"
+                        class="p-3.5 rounded-2xl bg-white border border-slate-200 hover:border-blue-400 hover:bg-blue-50/30 transition group">
+                  <div class="text-xs font-semibold text-slate-800 group-hover:text-blue-700" x-text="card.title"></div>
+                  <div class="mt-1 text-xs text-slate-500 line-clamp-2" x-text="card.prompt"></div>
+                </button>
+              </template>
+            </div>
+          </div>
+        </template>
+
+        <!-- Messages List -->
+        <template x-for="(msg, idx) in messages" :key="msg.localKey || msg.id || idx">
+          <div>
+            <!-- User Message -->
+            <template x-if="msg.role === 'user'">
+              <div class="flex justify-end group">
+                <div class="max-w-[85%] flex flex-col items-end">
+                  <div class="px-4 py-2.5 rounded-2xl rounded-tr-sm bg-blue-50 text-slate-900 border border-blue-100 text-[15px] leading-relaxed whitespace-pre-wrap"
+                       x-text="msg.content"></div>
+                  <div class="mt-1 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition text-[11px] text-slate-400">
+                    <button @click="copyText(msg.content)" class="hover:text-slate-700">复制</button>
+                    <button x-show="!isStreaming" @click="editAndResend(idx)" class="hover:text-blue-600">编辑重发</button>
+                  </div>
+                </div>
+              </div>
+            </template>
+
+            <!-- Assistant Message -->
+            <template x-if="msg.role === 'assistant'">
+              <div class="flex items-start gap-3.5">
+                <div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold shadow-xs">
+                  AI
+                </div>
+                <div class="flex-1 min-w-0 space-y-3">
+
+                  <!-- 1. Live Execution Trace Collapsible Pill -->
+                  <template x-if="msg.trace && msg.trace.length > 0">
+                    <details class="rounded-xl border border-slate-200 bg-slate-50/80 text-xs">
+                      <summary class="px-3 py-2 cursor-pointer select-none flex items-center justify-between text-slate-600 hover:text-slate-900">
+                        <span class="flex items-center gap-2 font-medium">
+                          <span x-show="msg.streaming" class="inline-block w-2 h-2 rounded-full bg-blue-500 typing-dot"></span>
+                          <span x-show="!msg.streaming" class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+                          <span x-text="traceSummary(msg)"></span>
+                        </span>
+                        <span class="text-[11px] text-slate-400">展开步骤</span>
+                      </summary>
+                      <div class="px-3 pb-2.5 pt-1 border-t border-slate-200/80 space-y-1.5">
+                        <template x-for="(st, si) in msg.trace" :key="si">
+                          <div class="flex items-start gap-2 text-[11px]">
+                            <span class="mt-0.5" :class="st.status === 'done' ? 'text-emerald-600' : 'text-blue-500'"
+                                  x-text="st.status === 'done' ? '✓' : '⋯'"></span>
+                            <div class="min-w-0">
+                              <span class="font-medium text-slate-700" x-text="st.label"></span>
+                              <span x-show="st.detail" class="text-slate-500 ml-1.5" x-text="st.detail"></span>
+                            </div>
+                          </div>
+                        </template>
+                      </div>
+                    </details>
+                  </template>
+
+                  <!-- 2. Deep Thinking Collapsible Block (Qwen3 <think>) -->
+                  <template x-if="msg.thinking">
+                    <details class="rounded-xl border border-slate-200 bg-slate-50/60 text-xs" :open="msg.streaming && !msg.content">
+                      <summary class="px-3 py-2 cursor-pointer select-none text-slate-500 font-medium hover:text-slate-800">
+                        深度思考过程
+                      </summary>
+                      <div class="px-3.5 pb-3 pt-1 border-t border-slate-200/70 text-slate-500 whitespace-pre-wrap leading-relaxed"
+                           x-text="msg.thinking"></div>
+                    </details>
+                  </template>
+
+                  <!-- 3. Main Markdown Body -->
+                  <div class="md-body">
+                    <template x-if="msg.streaming && !msg.content && !msg.thinking">
+                      <div class="flex items-center gap-2 text-sm text-slate-400 py-1">
+                        <span class="w-2 h-2 rounded-full bg-blue-500 typing-dot"></span>
+                        <span>正在检索知识库并组织回答...</span>
+                      </div>
+                    </template>
+                    <div x-show="msg.content" x-html="renderMarkdown(msg.content)"></div>
+                  </div>
+
+                  <!-- 4. Independent Clinical Safety Alert Cards -->
+                  <template x-if="msg.safety_alerts && msg.safety_alerts.length > 0">
+                    <div class="space-y-2 pt-1">
+                      <template x-for="(al, ai) in msg.safety_alerts" :key="ai">
+                        <div class="rounded-xl px-3.5 py-2.5 border text-xs leading-relaxed"
+                             :class="al.level === 'critical' ? 'bg-red-50 border-red-200 text-red-900' : 'bg-amber-50 border-amber-200 text-amber-900'">
+                          <div class="font-bold flex items-center gap-1.5" x-text="(al.level === 'critical' ? '🚨 ' : '⚠️ ') + al.title"></div>
+                          <div class="mt-1 opacity-90" x-text="al.message"></div>
+                        </div>
+                      </template>
+                    </div>
+                  </template>
+
+                  <!-- 5. Clickable Citation Chips -->
+                  <template x-if="msg.citations && msg.citations.length > 0">
+                    <div class="pt-1">
+                      <div class="text-[11px] font-semibold text-slate-400 mb-1.5">参考权威出处（点击查看原文）</div>
+                      <div class="flex flex-wrap gap-1.5">
+                        <template x-for="cit in msg.citations" :key="cit.index">
+                          <button @click="openCitationModal(cit)"
+                                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 hover:border-blue-300 text-[11px] transition">
+                            <span class="font-bold text-blue-600" x-text="'[' + cit.index + ']'"></span>
+                            <span class="max-w-[180px] truncate" x-text="cit.source + (cit.page ? ' · ' + cit.page : '')"></span>
+                          </button>
+                        </template>
+                      </div>
+                    </div>
+                  </template>
+
+                  <!-- 6. Bottom Action Bar -->
+                  <div x-show="!msg.streaming && msg.content" class="flex items-center gap-3 pt-1 text-xs text-slate-400">
+                    <button @click="copyText(msg.content)" class="hover:text-slate-700 flex items-center gap-1 transition">
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                      复制
+                    </button>
+                    <button x-show="!isStreaming" @click="regenerateAt(idx)" class="hover:text-blue-600 flex items-center gap-1 transition">
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+                      重新生成
+                    </button>
+                    <button x-show="msg.id" @click="toggleFeedback(idx, 'up')"
+                            :class="msg.feedback === 'up' ? 'text-emerald-600 font-semibold' : 'hover:text-emerald-600'"
+                            class="transition">👍 有帮助</button>
+                    <button x-show="msg.id" @click="toggleFeedback(idx, 'down')"
+                            :class="msg.feedback === 'down' ? 'text-red-600 font-semibold' : 'hover:text-red-600'"
+                            class="transition">👎 需改进</button>
+                    <span x-show="msg.latency_ms" class="ml-auto text-[11px] text-slate-400"
+                          x-text="(msg.latency_ms / 1000).toFixed(1) + 's'"></span>
+                  </div>
+                </div>
+              </div>
+            </template>
+          </div>
+        </template>
+
+        <div class="h-4"></div>
+      </div>
+    </main>
+
+    <!-- Bottom Floating Capsule Composer -->
+    <div class="shrink-0 bg-gradient-to-t from-white via-white to-white/80 px-4 sm:px-6 pb-4 pt-2">
+      <div class="max-w-3xl mx-auto">
+        <div class="rounded-2xl bg-white border border-slate-200 shadow-sm focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100 transition p-3">
+          <textarea
+            x-ref="composer"
+            x-model="inputText"
+            @input="autoResize($event.target)"
+            @keydown.enter="handleEnter($event)"
+            rows="1"
+            placeholder="输入育儿问题，例如：8个月宝宝发烧38.5度怎么护理？（Enter 发送，Shift+Enter 换行）"
+            class="w-full resize-none bg-transparent text-[15px] text-slate-900 placeholder-slate-400 focus:outline-none max-h-40 thin-scroll leading-relaxed"
+          ></textarea>
+
+          <!-- Composer Bottom Toolbar -->
+          <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <!-- Deep Thinking Toggle -->
+              <button type="button" @click="fastMode = !fastMode"
+                      :class="!fastMode ? 'bg-blue-50 text-blue-700 border-blue-300 font-medium' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'"
+                      class="px-2.5 py-1 rounded-full border flex items-center gap-1.5 transition">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2Z"/><path d="M9 21h6"/></svg>
+                <span x-text="fastMode ? '极速直答' : '深度思考'"></span>
+              </button>
+
+              <!-- Quick Baby Age Chip -->
+              <button type="button" @click="openProfileModal()"
+                      class="px-2.5 py-1 rounded-full bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-slate-600 hover:text-blue-700 transition">
+                <span x-text="profile.age_stage ? '月龄：' + profile.age_stage : '+ 设置宝宝月龄'"></span>
+              </button>
+            </div>
+
+            <!-- Dynamic Send / Stop Button -->
+            <div>
+              <button x-show="!isStreaming" type="button" @click="sendMessage()"
+                      :disabled="!inputText.trim()"
+                      class="px-4 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow-xs">
+                <span>发送</span>
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+              </button>
+              <button x-show="isStreaming" x-cloak type="button" @click="stopGeneration()"
+                      class="px-4 py-1.5 rounded-full bg-slate-900 hover:bg-slate-700 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                <span class="w-2.5 h-2.5 rounded-xs bg-white inline-block"></span>
+                <span>停止生成</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="mt-2 text-center text-[11px] text-slate-400">
+          内容基于本地权威育儿书籍生成，仅供参考，不替代执业儿科医师面诊；危急症状请立即就医。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div x-show="toastMsg" x-cloak x-transition
+       class="fixed top-5 right-5 z-50 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg"
+       x-text="toastMsg"></div>
+
+  <!-- Baby Profile Modal -->
+  <div x-show="profileModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 p-4" @click.self="profileModalOpen = false">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-slate-900">宝宝健康档案（跨会话持久生效）</h2>
+        <button @click="profileModalOpen = false" class="text-slate-400 hover:text-slate-700 text-lg leading-none">&times;</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">宝宝昵称</label>
+            <input type="text" x-model="profileForm.name" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">月龄段（自动用于检索）</label>
+            <select x-model="profileForm.age_stage" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-blue-500 bg-white">
+              <option value="">未指定</option>
+              <option value="0-3月">0-3月（新生儿/小婴儿）</option>
+              <option value="3-6月">3-6月</option>
+              <option value="6-12月">6-12月</option>
+              <option value="1-3岁">1-3岁</option>
+              <option value="3岁以上">3岁以上</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">体重 (kg)</label>
+            <input type="text" x-model="profileForm.weight_kg" placeholder="例如：8.5" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">喂养方式</label>
+            <input type="text" x-model="profileForm.feeding_mode" placeholder="母乳 / 混合 / 配方奶+辅食" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-blue-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-600 font-medium mb-1">已知过敏源</label>
+          <input type="text" x-model="profileForm.allergies" placeholder="例如：牛奶蛋白过敏、鸡蛋过敏（无则留空）" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label class="block text-slate-600 font-medium mb-1">其他护理备注</label>
+          <textarea rows="2" x-model="profileForm.notes" placeholder="例如：近期有湿疹史、早产矫正月龄等" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-blue-500"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button @click="profileModalOpen = false" class="px-4 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-600 hover:bg-slate-50">取消</button>
+        <button @click="saveProfile()" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">保存档案</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Citation Detail Modal -->
+  <div x-show="activeCitation" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 p-4" @click.self="activeCitation = null">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-xl p-5 space-y-3" x-show="activeCitation">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="text-xs font-semibold text-blue-600" x-text="'参考来源 [' + (activeCitation?.index || '') + ']'"></div>
+          <h3 class="text-base font-bold text-slate-900 mt-0.5" x-text="activeCitation?.source || ''"></h3>
+          <div class="text-xs text-slate-500 mt-0.5"
+               x-text="[activeCitation?.chapter, activeCitation?.page, activeCitation?.score ? ('相关度 ' + activeCitation.score) : ''].filter(Boolean).join(' · ')"></div>
+        </div>
+        <button @click="activeCitation = null" class="text-slate-400 hover:text-slate-700 text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 leading-relaxed max-h-80 overflow-y-auto thin-scroll whitespace-pre-wrap"
+           x-text="activeCitation?.snippet || ''"></div>
+    </div>
+  </div>
+
+  <script>
+    function chatApp() {
+      return {
+        sidebarOpen: true,
+        mobileSidebarOpen: false,
+        adminUrl: `${window.location.protocol}//${window.location.hostname}:8088/admin`,
+
+        authReady: false,
+        authBusy: false,
+        authError: '',
+        currentUser: null,
+        loginForm: { username: '', password: '' },
+        changePwdModalOpen: false,
+        pwdForm: { old_password: '', new_password: '', confirm_password: '' },
+        pwdError: '',
+
+        status: { llm_server: false, kb_server: false, model: 'Qwen3-8B-Q4_K_M' },
+        collectionOptions: [],
+        selectedCollection: '',
+
+        profile: { name: '我家宝宝', age_stage: '', weight_kg: '', allergies: '', feeding_mode: '', notes: '', is_stale: false },
+        profileModalOpen: false,
+        profileForm: {},
+
+        sessions: [],
+        sessionSearch: '',
+        currentSessionId: null,
+        currentTitle: '新对话',
+        messages: [],
+
+        inputText: '',
+        fastMode: true,
+        isStreaming: false,
+        abortController: null,
+        activeCitation: null,
+        toastMsg: '',
+        _toastTimer: null,
+
+        presetCards: [
+          { title: '发热与退烧药规范', prompt: '8个月宝宝发烧38.5度，对乙酰氨基酚和布洛芬怎么选？' },
+          { title: '辅食添加顺序', prompt: '6个月宝宝刚开始添加辅食，第一口吃什么？添加顺序是什么？' },
+          { title: '湿疹保湿护理', prompt: '宝宝长湿疹皮肤干燥发红，日常怎么保湿护理？' },
+          { title: '高热惊厥应急', prompt: '10个月宝宝发烧39.5度突然抽搐怎么办？' }
+        ],
+
+        async init() {
+          await this.fetchHealth();
+          await this.checkAuth();
+          setInterval(() => this.fetchHealth(), 8000);
+        },
+
+        async checkAuth() {
+          try {
+            const r = await fetch('/api/v1/auth/me');
+            if (r.ok) {
+              const data = await r.json();
+              this.currentUser = data.user;
+              if (!this.currentUser.must_change_password) {
+                await this.loadUserWorkspace();
+              }
+            } else {
+              this.currentUser = null;
+            }
+          } catch {
+            this.currentUser = null;
+          } finally {
+            this.authReady = true;
+          }
+        },
+
+        async loadUserWorkspace() {
+          await Promise.all([
+            this.loadProfile(),
+            this.loadCollections(),
+            this.loadSessions()
+          ]);
+          if (this.sessions.length > 0 && !this.currentSessionId) {
+            await this.selectSession(this.sessions[0].id);
+          }
+        },
+
+        async submitLogin() {
+          this.authError = '';
+          this.authBusy = true;
+          try {
+            const r = await fetch('/api/v1/auth/login', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(this.loginForm)
+            });
+            const data = await r.json().catch(() => ({}));
+            if (!r.ok) {
+              this.authError = data.detail || '用户名或密码错误';
+              return;
+            }
+            this.currentUser = data.user;
+            this.loginForm.password = '';
+            this.currentSessionId = null;
+            this.messages = [];
+            if (!this.currentUser.must_change_password) {
+              await this.loadUserWorkspace();
+            }
+          } catch (e) {
+            this.authError = '登录失败：' + e.message;
+          } finally {
+            this.authBusy = false;
+          }
+        },
+
+        async submitChangePassword() {
+          this.pwdError = '';
+          if (this.pwdForm.new_password.length < 6) {
+            this.pwdError = '新密码长度至少 6 位';
+            return;
+          }
+          if (this.pwdForm.new_password !== this.pwdForm.confirm_password) {
+            this.pwdError = '两次输入的新密码不一致';
+            return;
+          }
+          const wasForced = Boolean(this.currentUser?.must_change_password);
+          const r = await fetch('/api/v1/auth/change-password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              old_password: this.pwdForm.old_password,
+              new_password: this.pwdForm.new_password
+            })
+          });
+          const data = await r.json().catch(() => ({}));
+          if (!r.ok) {
+            this.pwdError = data.detail || '修改密码失败';
+            return;
+          }
+          this.currentUser = data.user;
+          this.changePwdModalOpen = false;
+          this.pwdForm = { old_password: '', new_password: '', confirm_password: '' };
+          this.showToast('密码已修改');
+          if (wasForced) {
+            await this.loadUserWorkspace();
+          }
+        },
+
+        async logout() {
+          if (this.isStreaming) this.stopGeneration();
+          await fetch('/api/v1/auth/logout', { method: 'POST' });
+          this.currentUser = null;
+          this.sessions = [];
+          this.messages = [];
+          this.currentSessionId = null;
+          this.currentTitle = '新对话';
+          this.changePwdModalOpen = false;
+        },
+
+        showToast(msg) {
+          this.toastMsg = msg;
+          clearTimeout(this._toastTimer);
+          this._toastTimer = setTimeout(() => { this.toastMsg = ''; }, 2400);
+        },
+
+        async fetchHealth() {
+          try {
+            const r = await fetch('/health');
+            if (r.ok) this.status = await r.json();
+          } catch {}
+        },
+
+        async loadCollections() {
+          try {
+            const r = await fetch('/api/v1/collections');
+            if (!r.ok) return;
+            const data = await r.json();
+            const set = new Set();
+            (data.aliases || []).forEach(a => { if (a.alias_name && a.alias_name !== 'parenting_kb') set.add(a.alias_name); });
+            (data.collections || []).forEach(c => { if (c.name) set.add(c.name); });
+            this.collectionOptions = Array.from(set);
+          } catch {}
+        },
+
+        async loadProfile() {
+          try {
+            const r = await fetch('/api/v1/profile');
+            if (r.ok) this.profile = await r.json();
+          } catch {}
+        },
+
+        profileSummaryText() {
+          const p = this.profile;
+          const parts = [p.name || '我家宝宝'];
+          if (p.age_stage) parts.push(p.age_stage);
+          if (p.weight_kg) parts.push(p.weight_kg + 'kg');
+          return parts.length > 1 ? parts.join(' · ') : '点击完善宝宝月龄与体重';
+        },
+
+        openProfileModal() {
+          this.profileForm = { ...this.profile };
+          this.profileModalOpen = true;
+        },
+
+        async saveProfile() {
+          try {
+            const r = await fetch('/api/v1/profile', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(this.profileForm)
+            });
+            if (r.ok) {
+              this.profile = await r.json();
+              this.profileModalOpen = false;
+              this.showToast('宝宝档案已保存');
+            }
+          } catch (e) {
+            this.showToast('保存失败: ' + e.message);
+          }
+        },
+
+        async loadSessions() {
+          try {
+            const qs = this.sessionSearch.trim() ? `?q=${encodeURIComponent(this.sessionSearch.trim())}` : '';
+            const r = await fetch('/api/v1/sessions' + qs);
+            if (r.ok) {
+              const data = await r.json();
+              this.sessions = data.items || [];
+            }
+          } catch {}
+        },
+
+        groupedSessions() {
+          const pinned = [];
+          const today = [];
+          const week = [];
+          const older = [];
+          const now = Date.now();
+          const dayMs = 86400 * 1000;
+
+          for (const s of this.sessions) {
+            if (s.pinned) { pinned.push(s); continue; }
+            const ts = Date.parse(s.updated_at || s.created_at || '') || now;
+            const diff = now - ts;
+            if (diff < dayMs) today.push(s);
+            else if (diff < 7 * dayMs) week.push(s);
+            else older.push(s);
+          }
+          const groups = [];
+          if (pinned.length) groups.push({ label: '置顶对话', items: pinned });
+          if (today.length) groups.push({ label: '今天', items: today });
+          if (week.length) groups.push({ label: '近 7 天', items: week });
+          if (older.length) groups.push({ label: '更早', items: older });
+          return groups;
+        },
+
+        startNewChat() {
+          if (this.isStreaming) this.stopGeneration();
+          this.currentSessionId = null;
+          this.currentTitle = '新对话';
+          this.messages = [];
+          this.mobileSidebarOpen = false;
+          this.$nextTick(() => this.$refs.composer?.focus());
+        },
+
+        async selectSession(sid) {
+          if (this.isStreaming) this.stopGeneration();
+          try {
+            const r = await fetch(`/api/v1/sessions/${encodeURIComponent(sid)}/messages`);
+            if (!r.ok) return;
+            const data = await r.json();
+            this.currentSessionId = data.session.id;
+            this.currentTitle = data.session.title || '新对话';
+            this.selectedCollection = data.session.collection_name || '';
+            this.messages = (data.items || []).map(m => ({ ...m, streaming: false }));
+            this.mobileSidebarOpen = false;
+            this.scrollToBottom();
+          } catch {}
+        },
+
+        async togglePinSession(s) {
+          const r = await fetch(`/api/v1/sessions/${encodeURIComponent(s.id)}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pinned: !s.pinned })
+          });
+          if (r.ok) await this.loadSessions();
+        },
+
+        async renameSession(s) {
+          const next = window.prompt('输入新的对话标题：', s.title || '');
+          if (!next || !next.trim()) return;
+          const r = await fetch(`/api/v1/sessions/${encodeURIComponent(s.id)}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title: next.trim() })
+          });
+          if (r.ok) {
+            if (this.currentSessionId === s.id) this.currentTitle = next.trim();
+            await this.loadSessions();
+          }
+        },
+
+        async deleteSession(sid) {
+          if (!window.confirm('确定删除这条对话记录吗？')) return;
+          const r = await fetch(`/api/v1/sessions/${encodeURIComponent(sid)}`, { method: 'DELETE' });
+          if (r.ok) {
+            if (this.currentSessionId === sid) this.startNewChat();
+            await this.loadSessions();
+            this.showToast('已删除对话');
+          }
+        },
+
+        autoResize(el) {
+          el.style.height = 'auto';
+          el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+        },
+
+        handleEnter(e) {
+          if (e.isComposing || e.shiftKey) return;
+          e.preventDefault();
+          this.sendMessage();
+        },
+
+        askPreset(text) {
+          this.inputText = text;
+          this.sendMessage();
+        },
+
+        openCitationModal(cit) {
+          this.activeCitation = cit;
+        },
+
+        traceSummary(msg) {
+          const steps = msg.trace || [];
+          const running = steps.find(s => s.status === 'running');
+          if (msg.streaming && running) return running.label + '...';
+          const cCount = (msg.citations || []).length;
+          return cCount > 0 ? `推理完成 · 命中 ${cCount} 处权威知识库依据` : '推理完成';
+        },
+
+        escapeHtml(s) {
+          return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        },
+
+        renderMarkdown(s) {
+          const text = s || '';
+          if (typeof marked !== 'undefined' && marked.parse) {
+            return marked.parse(text, { breaks: true });
+          }
+          return this.escapeHtml(text).replace(/\n/g, '<br/>');
+        },
+
+        scrollToBottom() {
+          this.$nextTick(() => {
+            const box = document.getElementById('chatBox');
+            if (box) box.scrollTop = box.scrollHeight;
+          });
+        },
+
+        async copyText(text) {
+          try {
+            await navigator.clipboard.writeText(text || '');
+            this.showToast('已复制到剪贴板');
+          } catch {
+            this.showToast('复制失败，请手动选中复制');
+          }
+        },
+
+        exportMarkdown() {
+          const lines = [`# ${this.currentTitle || '育儿问诊记录'}\n`];
+          for (const m of this.messages) {
+            lines.push(m.role === 'user' ? `## 家长提问\n\n${m.content}\n` : `## 育儿助手回答\n\n${m.content}\n`);
+            if (m.citations && m.citations.length) {
+              lines.push('**参考出处**：');
+              for (const c of m.citations) {
+                lines.push(`- [${c.index}] ${c.source} ${c.chapter || ''} ${c.page || ''}`);
+              }
+              lines.push('');
+            }
+          }
+          const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${(this.currentTitle || 'parenting-chat').replace(/[\\/:*?"<>|]/g, '_')}.md`;
+          a.click();
+          URL.revokeObjectURL(url);
+        },
+
+        async toggleFeedback(idx, value) {
+          const msg = this.messages[idx];
+          if (!msg || !msg.id) return;
+          const next = msg.feedback === value ? null : value;
+          const r = await fetch(`/api/v1/messages/${encodeURIComponent(msg.id)}/feedback`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ feedback: next })
+          });
+          if (r.ok) {
+            this.messages[idx].feedback = next;
+            this.showToast(next ? '感谢你的反馈' : '已取消反馈');
+          }
+        },
+
+        editAndResend(userIdx) {
+          const userMsg = this.messages[userIdx];
+          if (!userMsg || userMsg.role !== 'user') return;
+          const edited = window.prompt('编辑问题并重新发送：', userMsg.content);
+          if (!edited || !edited.trim()) return;
+          const truncateId = userMsg.id || null;
+          this.messages.splice(userIdx);
+          this.inputText = edited.trim();
+          this.sendMessage({ truncateFromId: truncateId });
+        },
+
+        regenerateAt(assistantIdx) {
+          // Find preceding user message
+          let userIdx = assistantIdx - 1;
+          while (userIdx >= 0 && this.messages[userIdx].role !== 'user') userIdx--;
+          if (userIdx < 0) return;
+          const userMsg = this.messages[userIdx];
+          const truncateId = userMsg.id || null;
+          this.messages.splice(userIdx);
+          this.inputText = userMsg.content;
+          this.sendMessage({ truncateFromId: truncateId });
+        },
+
+        stopGeneration() {
+          if (this.abortController) {
+            this.abortController.abort();
+            this.abortController = null;
+          }
+        },
+
+        async sendMessage(opts = {}) {
+          const q = this.inputText.trim();
+          if (!q || this.isStreaming) return;
+
+          this.inputText = '';
+          if (this.$refs.composer) this.$refs.composer.style.height = 'auto';
+
+          const userIdx = this.messages.length;
+          this.messages.push({
+            localKey: 'u-' + Date.now() + '-' + Math.random(),
+            id: null,
+            role: 'user',
+            content: q
+          });
+
+          const assistantIdx = this.messages.length;
+          this.messages.push({
+            localKey: 'a-' + Date.now() + '-' + Math.random(),
+            id: null,
+            role: 'assistant',
+            content: '',
+            thinking: '',
+            citations: [],
+            trace: [],
+            safety_alerts: [],
+            feedback: null,
+            latency_ms: 0,
+            streaming: true
+          });
+
+          this.isStreaming = true;
+          this.abortController = new AbortController();
+          this.scrollToBottom();
+
+          try {
+            const resp = await fetch('/api/v1/chat/stream', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal: this.abortController.signal,
+              body: JSON.stringify({
+                query: q,
+                session_id: this.currentSessionId,
+                baby_age: this.profile.age_stage || null,
+                collection_name: this.selectedCollection || null,
+                fast_mode: this.fastMode,
+                truncate_from_message_id: opts.truncateFromId || null
+              })
+            });
+
+            if (!resp.ok) {
+              throw new Error(`HTTP ${resp.status}: ${await resp.text()}`);
+            }
+
+            const reader = resp.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = '';
+
+            while (true) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              buffer += decoder.decode(value, { stream: true });
+              const frames = buffer.split('\n\n');
+              buffer = frames.pop() || '';
+
+              for (const frame of frames) {
+                const dataLine = frame.split('\n').find(l => l.startsWith('data:'));
+                if (!dataLine) continue;
+                const payload = dataLine.slice(5).trim();
+                if (!payload) continue;
+
+                const evt = JSON.parse(payload);
+                // Always mutate through reactive array reference this.messages[assistantIdx]
+                const target = this.messages[assistantIdx];
+
+                if (evt.type === 'meta') {
+                  this.currentSessionId = evt.session_id;
+                  if (evt.title) this.currentTitle = evt.title;
+                  if (evt.user_message_id && this.messages[userIdx]) {
+                    this.messages[userIdx].id = evt.user_message_id;
+                  }
+                } else if (evt.type === 'step') {
+                  const existingIdx = target.trace.findIndex(
+                    s => s.node === evt.node && s.status === 'running'
+                  );
+                  if (existingIdx >= 0) {
+                    target.trace[existingIdx] = evt;
+                  } else {
+                    target.trace.push(evt);
+                  }
+                } else if (evt.type === 'citations') {
+                  target.citations = evt.items || [];
+                } else if (evt.type === 'thinking') {
+                  target.thinking += evt.content || '';
+                } else if (evt.type === 'token') {
+                  target.content += evt.content || '';
+                } else if (evt.type === 'safety_alert') {
+                  target.safety_alerts = evt.alerts || [];
+                } else if (evt.type === 'done') {
+                  target.id = evt.message_id || target.id;
+                  target.latency_ms = evt.latency_ms || 0;
+                  if (evt.title) this.currentTitle = evt.title;
+                } else if (evt.type === 'error') {
+                  target.content += `\n\n**[错误]**：${evt.message}`;
+                }
+                this.scrollToBottom();
+              }
+            }
+          } catch (err) {
+            const target = this.messages[assistantIdx];
+            if (err.name === 'AbortError') {
+              if (!target.content) target.content = '（已停止生成）';
+              this.showToast('已停止生成');
+            } else {
+              target.content = `请求失败：${err.message}`;
+            }
+          } finally {
+            if (this.messages[assistantIdx]) {
+              this.messages[assistantIdx].streaming = false;
+            }
+            this.isStreaming = false;
+            this.abortController = null;
+            this.scrollToBottom();
+            await this.loadSessions();
+          }
+        }
+      };
+    }
+  </script>
+</body>
+</html>
