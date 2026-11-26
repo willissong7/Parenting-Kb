@@ -1,5 +1,7 @@
 # Linux 平台部署指南
 
+> **验证状态说明**：本部署流程与 `scripts/linux/*.sh` 目前仅在 **WSL2 (`Ubuntu-24.04`)** 环境中完成端到端实测，**原生纯 Linux 物理机/服务器尚未实际验证**；若在原生 Linux 部署遇到 NVIDIA 驱动、Docker 权限或防火墙差异，请结合对应发行版微调。
+
 适用于原生 **Linux（Ubuntu / Debian / CentOS 等）** 服务器或台式机。
 
 ---
