@@ -5,7 +5,6 @@
 ## 1. 产品与界面设计 (`docs/product/`)
 
 - [需求规格说明书 (`requirements.md`)](./product/requirements.md) — 业务目标、核心功能范围与非功能指标
-- [功能规划与路线图 (`roadmap.md`)](./product/roadmap.md) — 核心模块规划、显存基线与交付状态
 - [双端 UI/UX 设计规范 (`ui_design.md`)](./product/ui_design.md) — `/admin` 暗色控制台与 `/chat` 浅色对话台视觉与交互规范
 
 ## 2. 系统架构设计 (`docs/architecture/`)

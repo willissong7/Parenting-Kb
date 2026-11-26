@@ -39,9 +39,8 @@ src/
 ```text
 docs/
 ├── README.md                    # 文档中心总导航（新增或调整文档时同步更新）
-├── product/                     # 产品需求、路线图与界面设计
+├── product/                     # 产品需求与界面设计
 │   ├── requirements.md          # 需求规格说明书
-│   ├── roadmap.md               # 功能规划与路线图
 │   └── ui_design.md             # /admin 暗色控制台 & /chat 浅色对话台 UI 规范
 ├── architecture/                # 系统总体架构与运行机制设计
 │   ├── system_design.md         # 完整系统架构设计（含检索、7 节点智能体、多用户认证与全景架构图）
