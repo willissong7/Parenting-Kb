@@ -18,14 +18,14 @@
 
 ## 一键部署与日常运维
 
-| 操作 | Windows (Docker Desktop / WSL2) | Linux / WSL2 |
+| 操作 | Windows (WSL2) | Linux |
 | :--- | :--- | :--- |
-| **首次一键部署**（含模型下载与健康检查） | `scripts\deploy.bat` | `./scripts/deploy.sh` |
-| **开启局域网访问**（放行 8088 / 8090） | `scripts\enable_lan_access.bat` | 默认监听 `0.0.0.0`（放行主机防火墙即可） |
-| **日常启动** | `scripts\start.bat` | `./scripts/start.sh` |
-| **日常停止** | `scripts\stop.bat` | `./scripts/stop.sh` |
-| **仅下载离线模型** | `python scripts\download_models.py` | `python3 scripts/download_models.py` |
-| **生成干净源码发布包** | `powershell -ExecutionPolicy Bypass -File scripts\package_release.ps1` | — |
+| **首次一键部署**（含模型下载与健康检查） | `scripts\windows\deploy.bat` | `./scripts/linux/deploy.sh` |
+| **开启局域网访问**（放行 8088 / 8090） | `scripts\windows\enable_lan_access.bat` | 默认监听 `0.0.0.0`（放行主机防火墙即可） |
+| **日常启动** | `scripts\windows\start.bat` | `./scripts/linux/start.sh` |
+| **日常停止** | `scripts\windows\stop.bat` | `./scripts/linux/stop.sh` |
+| **仅下载离线模型** | `python scripts\common\download_models.py` | `python3 scripts/common/download_models.py` |
+| **生成干净源码发布包** | `powershell -ExecutionPolicy Bypass -File scripts\windows\package_release.ps1` | — |
 
 ---
 
@@ -38,7 +38,7 @@
 | MCP Server (SSE) | `http://localhost:8088/mcp/sse` | 免登录，供外部 AI 客户端接入 |
 | Qdrant Dashboard | `http://localhost:6333/dashboard` | 底层向量库管理面板 |
 
-> 同局域网手机或其他电脑只需将 `localhost` 替换为宿主机局域网 IP（Windows 下先运行 `scripts\enable_lan_access.bat` 放行防火墙）。
+> 同局域网手机或其他电脑只需将 `localhost` 替换为宿主机局域网 IP（Windows 下先运行 `scripts\windows\enable_lan_access.bat` 放行防火墙）。
 
 ---
 

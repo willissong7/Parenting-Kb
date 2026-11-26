@@ -36,14 +36,14 @@ $lanIPs = Get-NetIPAddress -AddressFamily IPv4 |
 $primaryIP = ($lanIPs | Select-Object -First 1)
 Write-Host "[1/4] 检测到本机局域网 IP: $($lanIPs -join ', ')" -ForegroundColor Green
 
-# 2. 放行 Windows Defender 防火墙入站（Private / Domain）
-Write-Host "[2/4] 配置 Windows 防火墙入站放行规则..." -ForegroundColor Yellow
+# 2. 放行 Windows Defender 防火墙入站（Any：同时兼容家庭 Wi-Fi 处于 Public / Private）
+Write-Host "[2/4] 配置 Windows 防火墙入站放行规则 (Profile=Any)..." -ForegroundColor Yellow
 $ruleName = "Parenting-KB LAN Access (8088, 8090)"
 Get-NetFirewallRule -DisplayName $ruleName -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction SilentlyContinue
 New-NetFirewallRule -DisplayName $ruleName `
     -Direction Inbound -Action Allow -Protocol TCP `
-    -LocalPort $Ports -Profile Private,Domain | Out-Null
-Write-Host "[ OK ] Windows 防火墙入站规则已生效。" -ForegroundColor Green
+    -LocalPort $Ports -Profile Any | Out-Null
+Write-Host "[ OK ] Windows 防火墙入站规则已生效 (Profile=Any)。" -ForegroundColor Green
 
 # 3. 放行 WSL2 Mirrored 模式 Hyper-V 防火墙（若存在该 Cmdlet）
 Write-Host "[3/4] 配置 WSL2 Hyper-V 防火墙规则（适配 Mirrored 网络模式）..." -ForegroundColor Yellow
@@ -55,8 +55,9 @@ if (Get-Command New-NetFirewallHyperVRule -ErrorAction SilentlyContinue) {
         -DisplayName $ruleName `
         -VMCreatorId $wslCreatorId `
         -Direction Inbound -Action Allow -Protocol TCP `
-        -LocalPorts ($Ports | ForEach-Object { "$_" }) | Out-Null
-    Write-Host "[ OK ] Hyper-V 防火墙 WSL2 入站规则已生效。" -ForegroundColor Green
+        -LocalPorts ($Ports | ForEach-Object { "$_" }) `
+        -Profiles Any | Out-Null
+    Write-Host "[ OK ] Hyper-V 防火墙 WSL2 入站规则已生效 (Profiles=Any)。" -ForegroundColor Green
 } else {
     Write-Host "[SKIP] 当前 Windows 版本无 Hyper-V 防火墙 Cmdlet，跳过。" -ForegroundColor DarkGray
 }

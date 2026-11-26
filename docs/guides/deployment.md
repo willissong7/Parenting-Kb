@@ -25,47 +25,24 @@
 
 ---
 
-## 2. 一键部署（推荐）
+## 2. 一键部署（按平台选择）
 
-### 2.1 Windows（Docker Desktop）
+### 2.1 Windows 平台（WSL2 + Docker Engine）
 
-1. 确保已安装并启动 **Docker Desktop**（设置中开启 WSL2 后端与 GPU 支持），且本机已安装 Python 3.10+。
-2. 双击或命令行运行一键部署脚本：
-   ```powershell
-   # 方式 A：双击脚本或 CMD 执行
-   scripts\deploy.bat
+![[scripts/windows/deploy_windows.md]]
 
-   # 方式 B：PowerShell 执行（如已手动下载好模型，可加 -SkipModels）
-   powershell -ExecutionPolicy Bypass -File scripts\deploy.ps1
-   ```
-3. 日常启停：
-   - 启动服务：`scripts\start.bat`
-   - 停止服务：`scripts\stop.bat`（所有向量数据、模型与聊天记录均保留在 `data/` 目录）
+### 2.2 Linux 平台
 
-### 2.2 Linux / WSL2
-
-```bash
-chmod +x scripts/*.sh
-./scripts/deploy.sh
-
-# 如已提前准备好 data/models/ 下的模型，可跳过下载：
-./scripts/deploy.sh --skip-models
-```
-
-日常启停：
-```bash
-./scripts/start.sh
-./scripts/stop.sh
-```
+![[scripts/linux/deploy_linux.md]]
 
 ---
 
 ## 3. 离线模型下载与目录结构
 
-一键脚本会自动调用 `scripts/download_models.py` 从国内 **ModelScope** 高速拉取全部 3 个模型（幂等设计，已存在自动跳过）：
+一键脚本会自动调用 `scripts/common/download_models.py` 从国内 **ModelScope** 高速拉取全部 3 个模型（幂等设计，已存在自动跳过）：
 
 ```bash
-python scripts/download_models.py
+python scripts/common/download_models.py
 ```
 
 下载完成后 `data/models/` 目录结构如下：
@@ -90,10 +67,10 @@ data/models/
 如需将项目拷贝到另一台机器部署，可运行打包脚本生成不含 `.venv`、模型大文件、向量库和个人聊天数据库的轻量 `.zip` 包：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\package_release.ps1
+powershell -ExecutionPolicy Bypass -File scripts\windows\package_release.ps1
 ```
 
-产物输出至 `dist/parenting-kb-release-<日期>.zip`。在新机器解压后直接运行 `scripts\deploy.bat` 或 `./scripts/deploy.sh` 即可完整拉起。
+产物输出至 `dist/parenting-kb-release-<日期>.zip`。在新机器解压后直接运行 `scripts\windows\deploy.bat` 或 `./scripts/linux/deploy.sh` 即可完整拉起。
 
 ---
 
@@ -144,7 +121,7 @@ docker compose logs -f llm-server
 
 **解决**：直接双击或运行一键局域网放行脚本（会自动弹窗申请管理员权限，放行 Windows 防火墙 + Hyper-V 防火墙，并在 NAT 模式下自动补配转发）：
 ```powershell
-scripts\enable_lan_access.bat
+scripts\windows\enable_lan_access.bat
 ```
 放行后，同局域网设备访问 `http://<本机局域网IP>:8090/` 与 `http://<本机局域网IP>:8088/admin` 即可使用。
 

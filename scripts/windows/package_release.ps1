@@ -7,7 +7,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$ProjectRoot = Split-Path -Parent $PSScriptRoot
+$ProjectRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $DistDir = Join-Path $ProjectRoot "dist"
 $StageDir = Join-Path $DistDir "parenting-kb-$Version"
 $ZipPath = Join-Path $DistDir "parenting-kb-release-$Version.zip"

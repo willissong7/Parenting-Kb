@@ -18,7 +18,7 @@ import subprocess
 import sys
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 MODELS_DIR = PROJECT_ROOT / "data" / "models"
 
 EMBEDDING_REPO = "Qwen/Qwen3-Embedding-0.6B"
