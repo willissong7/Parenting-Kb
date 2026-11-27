@@ -27,7 +27,10 @@ src/
 └── kb_agent/      # 7 节点 LangGraph 状态机、儿科安全护栏、SQLite 多用户仓储、/chat 后端与前端
 ```
 
-- **SQLite 单主写入红线**：`/app/data/agent_chat.db`（用户、Token、会话、消息、宝宝档案）**仅允许 `kb-agent` 单容器直接读写**。`kb-server` 需要鉴权或管理账号时，必须通过内网 `AGENT_URL=http://kb-agent:8090` 调用 HTTP API，严禁跨容器直连同一 SQLite 文件。
+- **双 SQLite 按域分治与单向依赖红线**：
+  - `data/server/auth.db`（`users`、`auth_tokens`，IAM 认证与账号域）**仅允许 `kb-server` 单容器独占读写**；
+  - `data/agent/agent_chat.db`（`chat_sessions`、`chat_messages`、`baby_profiles`，对话与宝宝档案域）**仅允许 `kb-agent` 单容器独占读写**；
+  - 服务间保持**纯单向依赖（`kb-agent` → `kb-server`）**：`kb-agent` 通过内网 `kb-server:8000` 完成 MCP 检索与 Token 鉴权；`kb-server` 零反向依赖 `kb-agent`，严禁跨容器直连对方的 SQLite 文件。
 - **数据隔离红线**：会话历史（`chat_sessions`）与宝宝档案（`baby_profiles`）均按 `user_id` 严格隔离，且查询层强制排除 `user_id = ''` 的无主记录；`/mcp/sse` 与 `/health` 保持免登录。
 
 ---

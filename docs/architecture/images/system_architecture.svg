@@ -168,8 +168,8 @@
       <text x="67.5" y="116.8" font-size="9" font-weight="600" fill="#fbbf24" text-anchor="middle">非阻塞入库/重刷</text>
 
       <rect x="135" y="86" width="115" height="42" rx="4" fill="#0f172a" stroke="#334155"/>
-      <text x="192.5" y="103.7" font-size="9.5" font-weight="700" fill="#f8fafc" text-anchor="middle">鉴权与账号代理</text>
-      <text x="192.5" y="116.8" font-size="9" font-weight="600" fill="#38bdf8" text-anchor="middle">内网调 kb-agent</text>
+      <text x="192.5" y="103.7" font-size="9.5" font-weight="700" fill="#f8fafc" text-anchor="middle">IAM 认证中心</text>
+      <text x="192.5" y="116.8" font-size="9" font-weight="600" fill="#38bdf8" text-anchor="middle">auth.db 独占</text>
 
       <rect x="10" y="138" width="240" height="24" rx="4" fill="#0e7490" fill-opacity="0.30" stroke="#22d3ee" stroke-width="0.9"/>
       <text x="130" y="154" font-size="10.5" font-weight="700" fill="#cffafe" text-anchor="middle">LlamaIndex 检索 + jieba 儿科稀疏编码</text>
@@ -272,8 +272,8 @@
     <g id="card-sqlite" transform="translate(466, 588)">
       <rect width="388" height="132" rx="7" fill="#1e293b" stroke="#3b82f6" stroke-width="1.2"/>
       <rect width="388" height="24" rx="7" fill="#2563eb" fill-opacity="0.28"/>
-      <text x="12" y="16" font-size="11.5" font-weight="800" fill="#dbeafe">🔐 SQLite 多用户业务库</text>
-      <text x="376" y="16" font-size="11.5" font-weight="600" fill="#93c5fd" text-anchor="end">kb-agent 单主独占</text>
+      <text x="12" y="16" font-size="11.5" font-weight="800" fill="#dbeafe">🔐 SQLite 双库按域分治</text>
+      <text x="376" y="16" font-size="11.5" font-weight="600" fill="#93c5fd" text-anchor="end">各自独占零锁库</text>
 
       <rect x="10" y="34" width="117" height="44" rx="4" fill="#0f172a" stroke="#334155"/>
       <text x="68.5" y="52.9" font-size="10" font-weight="700" fill="#f8fafc" text-anchor="middle">账号与令牌表</text>
@@ -288,7 +288,7 @@
       <text x="319" y="66.1" font-size="9" font-weight="600" fill="#fbbf24" text-anchor="middle">baby_profiles</text>
 
       <rect x="10" y="90" width="368" height="28" rx="4" fill="#1e3a8a" fill-opacity="0.32" stroke="#3b82f6" stroke-width="0.8"/>
-      <text x="194" y="108" font-size="11.5" font-weight="700" fill="#bfdbfe" text-anchor="middle">卷挂载 ./data/agent/agent_chat.db · 严禁跨容器直连</text>
+      <text x="194" y="108" font-size="11.5" font-weight="700" fill="#bfdbfe" text-anchor="middle">server/auth.db (IAM) · agent/agent_chat.db (会话)</text>
     </g>
 
     <g id="card-raw-docs" transform="translate(890, 588)">
@@ -320,24 +320,24 @@
     <path id="conn-edge-2" d="M 294 335 L 329 335 Q 334 335 334 340 L 334 369 Q 334 374 339 374 L 374 374" fill="none" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#arr-dynamic)"/>
     <path d="M 294 439 L 336 439 Q 341 439 341 434 L 341 417 Q 341 412 346 412 L 374 412" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
     <path id="conn-edge-3" d="M 294 439 L 336 439 Q 341 439 341 434 L 341 417 Q 341 412 346 412 L 374 412" fill="none" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr-dynamic)"/>
-    <path d="M 516 282 L 516 289 Q 516 294 511 294 L 480 294 Q 475 294 475 299 L 475 306" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
-    <path id="conn-edge-4" d="M 516 282 L 516 289 Q 516 294 511 294 L 480 294 Q 475 294 475 299 L 475 306" fill="none" stroke="#10b981" stroke-width="1.8" marker-end="url(#arr-dynamic)"/>
-    <path d="M 533 306 L 533 303.5 Q 533 301 535.5 301 L 623 301 Q 628 301 628 296 L 628 282" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
-    <path id="conn-edge-5" d="M 533 306 L 533 303.5 Q 533 301 535.5 301 L 623 301 Q 628 301 628 296 L 628 282" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#arr-dynamic)"/>
+    <path d="M 572 282 L 572 306" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path id="conn-edge-4" d="M 572 282 L 572 306" fill="none" stroke="#10b981" stroke-width="1.8" marker-end="url(#arr-dynamic)"/>
+    <path d="M 504 480 L 504 518 Q 504 523 509 523 L 612 523 Q 617 523 617 528 L 617 588" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path id="conn-edge-5" d="M 504 480 L 504 518 Q 504 523 509 523 L 612 523 Q 617 523 617 528 L 617 588" fill="none" stroke="#fbbf24" stroke-width="1.8" marker-end="url(#arr-dynamic)"/>
     <path d="M 882 194 L 966 194" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
     <path id="conn-edge-6" d="M 882 194 L 966 194" fill="none" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arr-dynamic)"/>
-    <path d="M 533 480 L 533 503 Q 533 508 538 508 L 1120 508 Q 1125 508 1125 503 L 1125 480" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
-    <path id="conn-edge-7" d="M 533 480 L 533 503 Q 533 508 538 508 L 1120 508 Q 1125 508 1125 503 L 1125 480" fill="none" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arr-dynamic)"/>
+    <path d="M 561 480 L 561 503 Q 561 508 566 508 L 1120 508 Q 1125 508 1125 503 L 1125 480" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path id="conn-edge-7" d="M 561 480 L 561 503 Q 561 508 566 508 L 1120 508 Q 1125 508 1125 503 L 1125 480" fill="none" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#arr-dynamic)"/>
     <path d="M 634 393 L 670 393" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
     <path id="conn-edge-8" d="M 634 393 L 670 393" fill="none" stroke="#22d3ee" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#arr-dynamic)"/>
-    <path d="M 475 480 L 475 518 Q 475 523 470 523 L 198 523 Q 193 523 193 528 L 193 588" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
-    <path id="conn-edge-9" d="M 475 480 L 475 518 Q 475 523 470 523 L 198 523 Q 193 523 193 528 L 193 588" fill="none" stroke="#10b981" stroke-width="1.8" marker-end="url(#arr-dynamic)"/>
-    <path d="M 753 480 L 753 525 Q 753 530 748 530 L 284 530 Q 279 530 279 535 L 279 588" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
-    <path id="conn-edge-10" d="M 753 480 L 753 525 Q 753 530 748 530 L 284 530 Q 279 530 279 535 L 279 588" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#arr-dynamic)"/>
-    <path d="M 740 282 L 740 289 Q 740 294 735 294 L 347 294 Q 342 294 342 299 L 342 529 Q 342 534 347 534 L 735 534 Q 740 534 740 539 L 740 588" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
-    <path id="conn-edge-11" d="M 740 282 L 740 289 Q 740 294 735 294 L 347 294 Q 342 294 342 299 L 342 529 Q 342 534 347 534 L 735 534 Q 740 534 740 539 L 740 588" fill="none" stroke="#3b82f6" stroke-width="1.8" marker-end="url(#arr-dynamic)"/>
-    <path d="M 799 480 L 799 511 Q 799 516 804 516 L 1079 516 Q 1084 516 1084 521 L 1084 588" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
-    <path id="conn-edge-12" d="M 799 480 L 799 511 Q 799 516 804 516 L 1079 516 Q 1084 516 1084 521 L 1084 588" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#arr-dynamic)"/>
+    <path d="M 447 480 L 447 525 Q 447 530 442 530 L 198 530 Q 193 530 193 535 L 193 588" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path id="conn-edge-9" d="M 447 480 L 447 525 Q 447 530 442 530 L 198 530 Q 193 530 193 535 L 193 588" fill="none" stroke="#10b981" stroke-width="1.8" marker-end="url(#arr-dynamic)"/>
+    <path d="M 753 480 L 753 511 Q 753 516 748 516 L 284 516 Q 279 516 279 521 L 279 588" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path id="conn-edge-10" d="M 753 480 L 753 511 Q 753 516 748 516 L 284 516 Q 279 516 279 521 L 279 588" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#arr-dynamic)"/>
+    <path d="M 684 282 L 684 289 Q 684 294 679 294 L 347 294 Q 342 294 342 299 L 342 529 Q 342 534 347 534 L 698 534 Q 703 534 703 539 L 703 588" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path id="conn-edge-11" d="M 684 282 L 684 289 Q 684 294 679 294 L 347 294 Q 342 294 342 299 L 342 529 Q 342 534 347 534 L 698 534 Q 703 534 703 539 L 703 588" fill="none" stroke="#3b82f6" stroke-width="1.8" marker-end="url(#arr-dynamic)"/>
+    <path d="M 799 480 L 799 532 Q 799 537 804 537 L 1079 537 Q 1084 537 1084 542 L 1084 588" fill="none" stroke="#0b0f19" stroke-width="4.8" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path id="conn-edge-12" d="M 799 480 L 799 532 Q 799 537 804 537 L 1079 537 Q 1084 537 1084 542 L 1084 588" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#arr-dynamic)"/>
   </g>
   <g id="layer-5-labels">
     <g class="edge-label">
@@ -356,14 +356,14 @@
           <text x="317" y="432" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">MCP 检索</text>
         </g>
     <g class="edge-label">
-          <polygon points="465.5,276 530,276 530,290 462,290" fill="#0b0f19" stroke="none"/>
-          <polygon points="465.5,276 530,276 530,290 462,290" fill="#10b981" fill-opacity="0.32" stroke="none"/>
-          <text x="497" y="287" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">MCP 工具调用</text>
+          <polygon points="577,287 645.5,287 649,301 577,301" fill="#0b0f19" stroke="none"/>
+          <polygon points="577,287 645.5,287 649,301 577,301" fill="#10b981" fill-opacity="0.32" stroke="none"/>
+          <text x="612" y="298" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">MCP检索与鉴权</text>
         </g>
     <g class="edge-label">
-          <polygon points="548,283 609.5,283 613,297 548,297" fill="#0b0f19" stroke="none"/>
-          <polygon points="548,283 609.5,283 613,297 548,297" fill="#fbbf24" fill-opacity="0.32" stroke="none"/>
-          <text x="580" y="294" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">内网鉴权代理</text>
+          <polygon points="525,505 592.5,505 596,519 525,519" fill="#0b0f19" stroke="none"/>
+          <polygon points="525,505 592.5,505 596,519 525,519" fill="#fbbf24" fill-opacity="0.32" stroke="none"/>
+          <text x="560" y="516" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">auth.db 独占</text>
         </g>
     <g class="edge-label">
           <polygon points="887,176 958.5,176 962,190 887,190" fill="#0b0f19" stroke="none"/>
@@ -371,9 +371,9 @@
           <text x="924" y="187" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">OpenAI 推理流</text>
         </g>
     <g class="edge-label">
-          <polygon points="797,490 858.5,490 862,504 797,504" fill="#0b0f19" stroke="none"/>
-          <polygon points="797,490 858.5,490 862,504 797,504" fill="#f59e0b" fill-opacity="0.32" stroke="none"/>
-          <text x="829" y="501" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">向量化与重排</text>
+          <polygon points="811,490 872.5,490 876,504 811,504" fill="#0b0f19" stroke="none"/>
+          <polygon points="811,490 872.5,490 876,504 811,504" fill="#f59e0b" fill-opacity="0.32" stroke="none"/>
+          <text x="843" y="501" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">向量化与重排</text>
         </g>
     <g class="edge-label">
           <polygon points="629,375 671.5,375 675,389 629,389" fill="#0b0f19" stroke="none"/>
@@ -381,24 +381,24 @@
           <text x="651" y="386" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">异步入库</text>
         </g>
     <g class="edge-label">
-          <polygon points="303.5,505 368,505 368,519 300,519" fill="#0b0f19" stroke="none"/>
-          <polygon points="303.5,505 368,505 368,519 300,519" fill="#10b981" fill-opacity="0.32" stroke="none"/>
-          <text x="335" y="516" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">RRF 混合召回</text>
+          <polygon points="289.5,512 354,512 354,526 286,526" fill="#0b0f19" stroke="none"/>
+          <polygon points="289.5,512 354,512 354,526 286,526" fill="#10b981" fill-opacity="0.32" stroke="none"/>
+          <text x="321" y="523" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">RRF 混合召回</text>
         </g>
     <g class="edge-label">
-          <polygon points="491.5,512 544,512 544,526 488,526" fill="#0b0f19" stroke="none"/>
-          <polygon points="491.5,512 544,512 544,526 488,526" fill="#38bdf8" fill-opacity="0.32" stroke="none"/>
-          <text x="517" y="523" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">蓝绿切别名</text>
+          <polygon points="491.5,498 544,498 544,512 488,512" fill="#0b0f19" stroke="none"/>
+          <polygon points="491.5,498 544,498 544,512 488,512" fill="#38bdf8" fill-opacity="0.32" stroke="none"/>
+          <text x="517" y="509" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">蓝绿切别名</text>
         </g>
     <g class="edge-label">
-          <polygon points="512.5,276 574,276 574,290 509,290" fill="#0b0f19" stroke="none"/>
-          <polygon points="512.5,276 574,276 574,290 509,290" fill="#3b82f6" fill-opacity="0.32" stroke="none"/>
-          <text x="542" y="287" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">单主独占读写</text>
+          <polygon points="487,516 554.5,516 558,530 487,530" fill="#0b0f19" stroke="none"/>
+          <polygon points="487,516 554.5,516 558,530 487,530" fill="#3b82f6" fill-opacity="0.32" stroke="none"/>
+          <text x="522" y="527" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">chat.db 独占</text>
         </g>
     <g class="edge-label">
-          <polygon points="919,498 961.5,498 965,512 919,512" fill="#0b0f19" stroke="none"/>
-          <polygon points="919,498 961.5,498 965,512 919,512" fill="#94a3b8" fill-opacity="0.32" stroke="none"/>
-          <text x="941" y="509" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">解析读取</text>
+          <polygon points="919,519 961.5,519 965,533 919,533" fill="#0b0f19" stroke="none"/>
+          <polygon points="919,519 961.5,519 965,533 919,533" fill="#94a3b8" fill-opacity="0.32" stroke="none"/>
+          <text x="941" y="530" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff" letter-spacing="0.2">解析读取</text>
         </g>
   </g>
   <g id="layer-6-animations">
@@ -415,19 +415,19 @@
           <animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.05;0.95;1" dur="1.6s" repeatCount="indefinite"/>
         </circle>
     <circle r="2.8" fill="#10b981" stroke="#ffffff" stroke-width="0.8" opacity="0">
-          <animateMotion path="M 516 282 L 516 289 Q 516 294 511 294 L 480 294 Q 475 294 475 299 L 475 306" dur="1.6s" repeatCount="indefinite" calcMode="paced"/>
+          <animateMotion path="M 572 282 L 572 306" dur="1.6s" repeatCount="indefinite" calcMode="paced"/>
           <animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.05;0.95;1" dur="1.6s" repeatCount="indefinite"/>
         </circle>
     <circle r="2.8" fill="#fbbf24" stroke="#ffffff" stroke-width="0.8" opacity="0">
-          <animateMotion path="M 533 306 L 533 303.5 Q 533 301 535.5 301 L 623 301 Q 628 301 628 296 L 628 282" dur="1.6s" repeatCount="indefinite" calcMode="paced"/>
-          <animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.05;0.95;1" dur="1.6s" repeatCount="indefinite"/>
+          <animateMotion path="M 504 480 L 504 518 Q 504 523 509 523 L 612 523 Q 617 523 617 528 L 617 588" dur="2.0s" repeatCount="indefinite" calcMode="paced"/>
+          <animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.05;0.95;1" dur="2.0s" repeatCount="indefinite"/>
         </circle>
     <circle r="2.8" fill="#f59e0b" stroke="#ffffff" stroke-width="0.8" opacity="0">
           <animateMotion path="M 882 194 L 966 194" dur="1.6s" repeatCount="indefinite" calcMode="paced"/>
           <animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.05;0.95;1" dur="1.6s" repeatCount="indefinite"/>
         </circle>
     <circle r="2.8" fill="#f59e0b" stroke="#ffffff" stroke-width="0.8" opacity="0">
-          <animateMotion path="M 533 480 L 533 503 Q 533 508 538 508 L 1120 508 Q 1125 508 1125 503 L 1125 480" dur="5.5s" repeatCount="indefinite" calcMode="paced"/>
+          <animateMotion path="M 561 480 L 561 503 Q 561 508 566 508 L 1120 508 Q 1125 508 1125 503 L 1125 480" dur="5.5s" repeatCount="indefinite" calcMode="paced"/>
           <animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.05;0.95;1" dur="5.5s" repeatCount="indefinite"/>
         </circle>
     <circle r="2.8" fill="#22d3ee" stroke="#ffffff" stroke-width="0.8" opacity="0">
@@ -435,19 +435,19 @@
           <animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.05;0.95;1" dur="1.6s" repeatCount="indefinite"/>
         </circle>
     <circle r="2.8" fill="#10b981" stroke="#ffffff" stroke-width="0.8" opacity="0">
-          <animateMotion path="M 475 480 L 475 518 Q 475 523 470 523 L 198 523 Q 193 523 193 528 L 193 588" dur="3.5s" repeatCount="indefinite" calcMode="paced"/>
-          <animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.05;0.95;1" dur="3.5s" repeatCount="indefinite"/>
+          <animateMotion path="M 447 480 L 447 525 Q 447 530 442 530 L 198 530 Q 193 530 193 535 L 193 588" dur="3.3s" repeatCount="indefinite" calcMode="paced"/>
+          <animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.05;0.95;1" dur="3.3s" repeatCount="indefinite"/>
         </circle>
     <circle r="2.8" fill="#38bdf8" stroke="#ffffff" stroke-width="0.8" opacity="0">
-          <animateMotion path="M 753 480 L 753 525 Q 753 530 748 530 L 284 530 Q 279 530 279 535 L 279 588" dur="5.3s" repeatCount="indefinite" calcMode="paced"/>
+          <animateMotion path="M 753 480 L 753 511 Q 753 516 748 516 L 284 516 Q 279 516 279 521 L 279 588" dur="5.3s" repeatCount="indefinite" calcMode="paced"/>
           <animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.05;0.95;1" dur="5.3s" repeatCount="indefinite"/>
         </circle>
     <circle r="2.8" fill="#3b82f6" stroke="#ffffff" stroke-width="0.8" opacity="0">
-          <animateMotion path="M 740 282 L 740 289 Q 740 294 735 294 L 347 294 Q 342 294 342 299 L 342 529 Q 342 534 347 534 L 735 534 Q 740 534 740 539 L 740 588" dur="5.5s" repeatCount="indefinite" calcMode="paced"/>
+          <animateMotion path="M 684 282 L 684 289 Q 684 294 679 294 L 347 294 Q 342 294 342 299 L 342 529 Q 342 534 347 534 L 698 534 Q 703 534 703 539 L 703 588" dur="5.5s" repeatCount="indefinite" calcMode="paced"/>
           <animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.05;0.95;1" dur="5.5s" repeatCount="indefinite"/>
         </circle>
     <circle r="2.8" fill="#94a3b8" stroke="#ffffff" stroke-width="0.8" opacity="0">
-          <animateMotion path="M 799 480 L 799 511 Q 799 516 804 516 L 1079 516 Q 1084 516 1084 521 L 1084 588" dur="3.6s" repeatCount="indefinite" calcMode="paced"/>
+          <animateMotion path="M 799 480 L 799 532 Q 799 537 804 537 L 1079 537 Q 1084 537 1084 542 L 1084 588" dur="3.6s" repeatCount="indefinite" calcMode="paced"/>
           <animate attributeName="opacity" values="0;0.95;0.95;0" keyTimes="0;0.05;0.95;1" dur="3.6s" repeatCount="indefinite"/>
         </circle>
   </g>

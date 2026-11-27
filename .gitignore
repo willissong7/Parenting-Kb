@@ -8,6 +8,7 @@ venv/
 data/qdrant/
 data/models/
 data/agent/
+data/server/
 data/raw_docs/*
 !data/raw_docs/.gitkeep
 dist/

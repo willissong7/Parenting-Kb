@@ -10,7 +10,7 @@ from typing import Any, Optional
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
 from fastapi.responses import FileResponse
-import httpx
+from pydantic import BaseModel, Field
 
 from kb_common.config import get_settings
 from kb_common.models import (
@@ -29,6 +29,7 @@ from kb_common.tasks import TaskManager
 from kb_common.telemetry import TelemetrySampler
 from kb_ingest.engine import IngestEngine
 from kb_ingest.parser import SUPPORTED_EXTENSIONS
+from kb_server.auth_storage import AuthStorage
 from kb_server.inference import InfinityClient
 from kb_server.mcp_app import create_mcp_server
 from kb_server.retrieval import HybridRetrieverService
@@ -59,11 +60,47 @@ telemetry_sampler = TelemetrySampler(max_points=30)
 mcp_server = create_mcp_server(retriever=retriever, alias_manager=alias_manager)
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
-AGENT_URL = os.getenv("AGENT_URL", "http://kb-agent:8090").rstrip("/")
+AUTH_DB_PATH = Path(os.getenv("AUTH_DB_PATH", "/app/data/server/auth.db"))
 ADMIN_COOKIE_NAME = "kb_admin_token"
+_auth_storage: Optional[AuthStorage] = None
 
 
-def _extract_admin_token(request: Request) -> str:
+class LoginRequest(BaseModel):
+    username: str = Field(..., min_length=1)
+    password: str = Field(..., min_length=1)
+
+
+class ChangePasswordRequest(BaseModel):
+    old_password: str = Field(..., min_length=1)
+    new_password: str = Field(..., min_length=6)
+
+
+class CreateUserRequest(BaseModel):
+    username: str = Field(..., min_length=2, max_length=32)
+    display_name: str = Field(default="")
+    password: str = Field(..., min_length=6)
+    role: str = Field(default="member")
+    must_change_password: bool = Field(default=True)
+
+
+class UpdateUserRequest(BaseModel):
+    display_name: Optional[str] = None
+    role: Optional[str] = None
+    is_active: Optional[bool] = None
+
+
+class ResetPasswordRequest(BaseModel):
+    new_password: str = Field(..., min_length=6)
+    must_change_password: bool = Field(default=True)
+
+
+def _require_auth_storage() -> AuthStorage:
+    if _auth_storage is None:
+        raise HTTPException(status_code=503, detail="Auth storage not initialized")
+    return _auth_storage
+
+
+def _extract_token(request: Request) -> str:
     auth_header = request.headers.get("Authorization", "")
     if auth_header.lower().startswith("bearer "):
         return auth_header[7:].strip()
@@ -73,28 +110,19 @@ def _extract_admin_token(request: Request) -> str:
     )
 
 
-async def _fetch_agent_me(token: str) -> Optional[dict[str, Any]]:
+async def _get_authenticated_user(request: Request) -> dict[str, Any]:
+    token = _extract_token(request)
     if not token:
-        return None
-    try:
-        async with httpx.AsyncClient(timeout=5.0) as client:
-            r = await client.get(
-                f"{AGENT_URL}/api/v1/auth/me",
-                headers={"Authorization": f"Bearer {token}"},
-            )
-            if r.status_code == 200:
-                return r.json().get("user")
-    except Exception as exc:
-        logger.warning("Failed to verify admin token against kb-agent: %s", exc)
-    return None
+        raise HTTPException(status_code=401, detail="请先登录")
+    user = await _require_auth_storage().get_user_by_token(token)
+    if user is None:
+        raise HTTPException(status_code=401, detail="登录已过期，请重新登录")
+    return user
 
 
 async def require_admin(request: Request) -> dict[str, Any]:
     """Protect /api/v1/admin/* endpoints: require valid admin user with password already changed."""
-    token = _extract_admin_token(request)
-    user = await _fetch_agent_me(token)
-    if user is None:
-        raise HTTPException(status_code=401, detail="请先使用管理员账号登录")
+    user = await _get_authenticated_user(request)
     if user.get("role") != "admin":
         raise HTTPException(status_code=403, detail="仅管理员账号可访问管理后台")
     if user.get("must_change_password"):
@@ -102,33 +130,13 @@ async def require_admin(request: Request) -> dict[str, Any]:
     return user
 
 
-async def _proxy_agent_request(
-    request: Request,
-    method: str,
-    path: str,
-    body: Optional[dict[str, Any]] = None,
-) -> dict[str, Any]:
-    token = _extract_admin_token(request)
-    headers: dict[str, str] = {}
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-    try:
-        async with httpx.AsyncClient(timeout=8.0) as client:
-            r = await client.request(method, f"{AGENT_URL}{path}", headers=headers, json=body)
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"账号服务暂不可用: {exc}") from exc
-    if r.status_code >= 400:
-        try:
-            detail = r.json().get("detail", r.text)
-        except Exception:
-            detail = r.text
-        raise HTTPException(status_code=r.status_code, detail=detail)
-    return r.json()
-
-
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Ensure Qdrant alias exists on startup and close clients on shutdown."""
+    """Initialize Qdrant alias, dedicated AuthStorage (auth.db), and telemetry sampler."""
+    global _auth_storage
+    _auth_storage = AuthStorage(AUTH_DB_PATH)
+    await _auth_storage.initialize()
+    logger.info("Auth SQLite storage ready at %s", AUTH_DB_PATH)
     try:
         active = alias_manager.ensure_alias_initialized(settings.qdrant_initial_collection)
         logger.info("Qdrant alias '%s' -> '%s' ready.", settings.qdrant_alias, active)
@@ -139,6 +147,9 @@ async def lifespan(_app: FastAPI):
     await telemetry_sampler.stop()
     await infinity_client.close()
     alias_manager.close()
+    if _auth_storage is not None:
+        await _auth_storage.close()
+        _auth_storage = None
 
 
 app = FastAPI(title="Parenting Knowledge Base Server", version="0.2.0", lifespan=lifespan)
@@ -197,23 +208,59 @@ async def api_public_collections() -> dict[str, Any]:
     }
 
 
-@app.post("/api/v1/admin/auth/login")
-async def api_admin_login(body: dict[str, Any], response: Response) -> dict[str, Any]:
-    """Authenticate an admin user against kb-agent and set HttpOnly cookie."""
-    try:
-        async with httpx.AsyncClient(timeout=6.0) as client:
-            r = await client.post(f"{AGENT_URL}/api/v1/auth/login", json=body)
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"认证服务暂不可用: {exc}") from exc
-    if r.status_code >= 400:
-        detail = r.json().get("detail", "登录失败") if r.headers.get("content-type", "").startswith("application/json") else r.text
-        raise HTTPException(status_code=r.status_code, detail=detail)
+# ---------- Shared IAM Auth APIs (Owned by kb-server auth.db, consumed by kb-agent & /admin) ----------
 
-    data = r.json()
-    user = data.get("user") or {}
+
+@app.post("/api/v1/auth/login")
+async def api_auth_login(req: LoginRequest) -> dict[str, Any]:
+    """Authenticate any active family member against auth.db."""
+    res = await _require_auth_storage().authenticate(req.username, req.password)
+    if res is None:
+        raise HTTPException(status_code=401, detail="用户名或密码错误，或账号已被禁用")
+    user, token = res
+    return {"token": token, "user": user}
+
+
+@app.post("/api/v1/auth/logout")
+async def api_auth_logout(request: Request) -> dict[str, Any]:
+    token = _extract_token(request)
+    if token:
+        await _require_auth_storage().revoke_token(token)
+    return {"ok": True}
+
+
+@app.get("/api/v1/auth/me")
+async def api_auth_me(user: dict[str, Any] = Depends(_get_authenticated_user)) -> dict[str, Any]:
+    return {"user": user}
+
+
+@app.post("/api/v1/auth/change-password")
+async def api_auth_change_password(
+    req: ChangePasswordRequest,
+    user: dict[str, Any] = Depends(_get_authenticated_user),
+) -> dict[str, Any]:
+    try:
+        updated = await _require_auth_storage().change_password(
+            user["id"], req.old_password, req.new_password
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"ok": True, "user": updated}
+
+
+# ---------- Admin Portal Auth & Account Management (Direct auth.db) ----------
+
+
+@app.post("/api/v1/admin/auth/login")
+async def api_admin_login(req: LoginRequest, response: Response) -> dict[str, Any]:
+    """Authenticate an admin user against local auth.db and set HttpOnly cookie."""
+    res = await _require_auth_storage().authenticate(req.username, req.password)
+    if res is None:
+        raise HTTPException(status_code=401, detail="用户名或密码错误，或账号已被禁用")
+    user, token = res
     if user.get("role") != "admin":
+        await _require_auth_storage().revoke_token(token)
         raise HTTPException(status_code=403, detail="仅管理员账号可登录管理后台")
-    token = data.get("token", "")
     response.set_cookie(
         key=ADMIN_COOKIE_NAME,
         value=token,
@@ -222,87 +269,110 @@ async def api_admin_login(body: dict[str, Any], response: Response) -> dict[str,
         samesite="lax",
         path="/",
     )
-    return data
+    return {"token": token, "user": user}
 
 
 @app.post("/api/v1/admin/auth/logout")
 async def api_admin_logout(request: Request, response: Response) -> dict[str, Any]:
-    token = _extract_admin_token(request)
+    token = _extract_token(request)
     if token:
-        try:
-            async with httpx.AsyncClient(timeout=4.0) as client:
-                await client.post(
-                    f"{AGENT_URL}/api/v1/auth/logout",
-                    headers={"Authorization": f"Bearer {token}"},
-                )
-        except Exception:
-            pass
+        await _require_auth_storage().revoke_token(token)
     response.delete_cookie(key=ADMIN_COOKIE_NAME, path="/")
     return {"ok": True}
 
 
 @app.get("/api/v1/admin/auth/me")
-async def api_admin_me(request: Request) -> dict[str, Any]:
-    token = _extract_admin_token(request)
-    user = await _fetch_agent_me(token)
-    if user is None:
-        raise HTTPException(status_code=401, detail="未登录")
+async def api_admin_me(user: dict[str, Any] = Depends(_get_authenticated_user)) -> dict[str, Any]:
     if user.get("role") != "admin":
         raise HTTPException(status_code=403, detail="仅管理员账号可访问管理后台")
     return {"user": user}
 
 
 @app.post("/api/v1/admin/auth/change-password")
-async def api_admin_change_password(body: dict[str, Any], request: Request) -> dict[str, Any]:
-    return await _proxy_agent_request(request, "POST", "/api/v1/auth/change-password", body)
+async def api_admin_change_password(
+    req: ChangePasswordRequest,
+    user: dict[str, Any] = Depends(_get_authenticated_user),
+) -> dict[str, Any]:
+    if user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="仅管理员账号可访问管理后台")
+    try:
+        updated = await _require_auth_storage().change_password(
+            user["id"], req.old_password, req.new_password
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"ok": True, "user": updated}
 
 
 @app.get("/api/v1/admin/users")
-async def api_admin_list_users(
-    request: Request,
-    _admin: dict[str, Any] = Depends(require_admin),
-) -> dict[str, Any]:
-    return await _proxy_agent_request(request, "GET", "/api/v1/users")
+async def api_admin_list_users(_admin: dict[str, Any] = Depends(require_admin)) -> dict[str, Any]:
+    return {"items": await _require_auth_storage().list_users()}
 
 
 @app.post("/api/v1/admin/users")
 async def api_admin_create_user(
-    body: dict[str, Any],
-    request: Request,
+    req: CreateUserRequest,
     _admin: dict[str, Any] = Depends(require_admin),
 ) -> dict[str, Any]:
-    return await _proxy_agent_request(request, "POST", "/api/v1/users", body)
+    try:
+        return await _require_auth_storage().create_user(
+            username=req.username,
+            display_name=req.display_name,
+            password=req.password,
+            role=req.role,
+            must_change_password=req.must_change_password,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @app.patch("/api/v1/admin/users/{user_id}")
 async def api_admin_update_user(
     user_id: str,
-    body: dict[str, Any],
-    request: Request,
+    req: UpdateUserRequest,
     _admin: dict[str, Any] = Depends(require_admin),
 ) -> dict[str, Any]:
-    return await _proxy_agent_request(request, "PATCH", f"/api/v1/users/{user_id}", body)
+    try:
+        return await _require_auth_storage().update_user(
+            user_id,
+            display_name=req.display_name,
+            role=req.role,
+            is_active=req.is_active,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @app.post("/api/v1/admin/users/{user_id}/reset-password")
 async def api_admin_reset_user_password(
     user_id: str,
-    body: dict[str, Any],
-    request: Request,
+    req: ResetPasswordRequest,
     _admin: dict[str, Any] = Depends(require_admin),
 ) -> dict[str, Any]:
-    return await _proxy_agent_request(
-        request, "POST", f"/api/v1/users/{user_id}/reset-password", body
-    )
+    try:
+        return await _require_auth_storage().reset_user_password(
+            user_id,
+            req.new_password,
+            must_change_password=req.must_change_password,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @app.delete("/api/v1/admin/users/{user_id}")
 async def api_admin_delete_user(
     user_id: str,
-    request: Request,
-    _admin: dict[str, Any] = Depends(require_admin),
+    admin: dict[str, Any] = Depends(require_admin),
 ) -> dict[str, Any]:
-    return await _proxy_agent_request(request, "DELETE", f"/api/v1/users/{user_id}")
+    if user_id == admin["id"]:
+        raise HTTPException(status_code=400, detail="不能删除当前正在登录的管理员账号")
+    try:
+        ok = await _require_auth_storage().delete_user(user_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if not ok:
+        raise HTTPException(status_code=404, detail="用户不存在")
+    return {"deleted": True, "user_id": user_id}
 
 
 @app.get("/api/v1/admin/overview", response_model=AdminOverview)

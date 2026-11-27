@@ -80,7 +80,8 @@ powershell -ExecutionPolicy Bypass -File scripts\windows\package_release.ps1
 
 | 路径 | 数据内容 | 备份建议 |
 | :--- | :--- | :--- |
-| `data/agent/agent_chat.db` | 家庭账号、Token、独立会话历史、宝宝档案 | 定期拷贝备份（先执行 `stop` 再拷贝最佳） |
+| `data/server/auth.db` | 家庭账号、角色权限与登录 Token（`kb-server` 独占） | 定期拷贝备份（先执行 `stop` 再拷贝最佳） |
+| `data/agent/agent_chat.db` | 独立会话历史、消息记录、反馈与宝宝档案（`kb-agent` 独占） | 定期拷贝备份（先执行 `stop` 再拷贝最佳） |
 | `data/qdrant/` | Qdrant 向量索引与 Collection 别名 | 可直接拷贝，也可随时由 `data/raw_docs/` 重新入库 |
 | `data/raw_docs/` | 原始 PDF / EPUB / DOCX / MD 育儿书籍 | 建议保留原始电子书副本 |
 

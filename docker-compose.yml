@@ -55,10 +55,11 @@ services:
     environment:
       - QDRANT_URL=http://qdrant:6333
       - INFINITY_URL=http://infinity-models:7997
-      - AGENT_URL=http://kb-agent:8090
+      - AUTH_DB_PATH=/app/data/server/auth.db
       - RAW_DOCS_DIR=/app/data/raw_docs
       - PEDIATRIC_DICT_PATH=/app/data/pediatric_dict.txt
     volumes:
+      - ./data/server:/app/data/server
       - ./data/raw_docs:/app/data/raw_docs
       - ./data/pediatric_dict.txt:/app/data/pediatric_dict.txt:ro
     deploy:
@@ -85,10 +86,11 @@ services:
     environment:
       - QDRANT_URL=http://qdrant:6333
       - INFINITY_URL=http://infinity-models:7997
-      - AGENT_URL=http://kb-agent:8090
+      - AUTH_DB_PATH=/app/data/server/auth.db
       - RAW_DOCS_DIR=/app/data/raw_docs
       - PEDIATRIC_DICT_PATH=/app/data/pediatric_dict.txt
     volumes:
+      - ./data/server:/app/data/server
       - ./data/raw_docs:/app/data/raw_docs
       - ./data/pediatric_dict.txt:/app/data/pediatric_dict.txt:ro
     deploy:

@@ -18,6 +18,7 @@ from kb_agent.guards import (
 from kb_agent.main import ChatRequest
 from kb_agent.prompts import BASE_SYSTEM_PROMPT, build_rewrite_prompt, build_system_prompt
 from kb_agent.storage import AgentStorage
+from kb_server.auth_storage import AuthStorage
 
 
 def test_prompts_and_rewrite():
@@ -100,13 +101,15 @@ def test_think_stream_splitter():
     assert answer == "最终答案"
 
 
-def test_sqlite_storage_multi_user_isolation_and_auth(tmp_path: Path):
+def test_dual_sqlite_domain_separation_and_isolation(tmp_path: Path):
     async def _run():
-        st = AgentStorage(tmp_path / "test_agent.db")
-        await st.initialize()
+        auth_st = AuthStorage(tmp_path / "auth.db")
+        chat_st = AgentStorage(tmp_path / "agent_chat.db")
+        await auth_st.initialize()
+        await chat_st.initialize()
 
-        # Verify initial seeded family accounts: willis (admin) & nami (member)
-        users = await st.list_users()
+        # 1. Verify IAM domain (kb-server auth.db): seeded willis & nami + forced pwd change
+        users = await auth_st.list_users()
         by_name = {u["username"]: u for u in users}
         assert set(by_name.keys()) == {"willis", "nami"}
         assert by_name["willis"]["role"] == "admin"
@@ -114,65 +117,62 @@ def test_sqlite_storage_multi_user_isolation_and_auth(tmp_path: Path):
         assert by_name["nami"]["role"] == "member"
         assert by_name["nami"]["must_change_password"] is True
 
-        # Authenticate & verify forced password change
-        auth_w = await st.authenticate("willis", "123456")
+        auth_w = await auth_st.authenticate("willis", "123456")
         assert auth_w is not None
         willis, w_token = auth_w
-        assert (await st.get_user_by_token(w_token))["username"] == "willis"
+        assert (await auth_st.get_user_by_token(w_token))["username"] == "willis"
 
-        updated_w = await st.change_password(willis["id"], "123456", "willis_new_pwd")
+        updated_w = await auth_st.change_password(willis["id"], "123456", "willis_new_pwd")
         assert updated_w["must_change_password"] is False
-        assert await st.authenticate("willis", "123456") is None
-        assert await st.authenticate("willis", "willis_new_pwd") is not None
+        assert await auth_st.authenticate("willis", "123456") is None
+        assert await auth_st.authenticate("willis", "willis_new_pwd") is not None
 
-        auth_n = await st.authenticate("nami", "123456")
+        auth_n = await auth_st.authenticate("nami", "123456")
         assert auth_n is not None
         nami, _n_token = auth_n
 
-        # Verify baby profiles are strictly isolated per user
-        await st.update_profile(user_id=willis["id"], name="小宝A", age_stage="6-12月", weight_kg="8.2")
-        await st.update_profile(user_id=nami["id"], name="小宝B", age_stage="1-3岁", weight_kg="11.0")
-        assert (await st.get_profile(willis["id"]))["name"] == "小宝A"
-        assert (await st.get_profile(nami["id"]))["name"] == "小宝B"
+        # 2. Verify Conversation & Profile domain (kb-agent agent_chat.db) strict user isolation
+        await chat_st.update_profile(user_id=willis["id"], name="小宝A", age_stage="6-12月", weight_kg="8.2")
+        await chat_st.update_profile(user_id=nami["id"], name="小宝B", age_stage="1-3岁", weight_kg="11.0")
+        assert (await chat_st.get_profile(willis["id"]))["name"] == "小宝A"
+        assert (await chat_st.get_profile(nami["id"]))["name"] == "小宝B"
 
-        # Verify sessions & messages are strictly isolated per user
-        s_w = await st.create_session(user_id=willis["id"], title="爸爸的发热咨询")
-        s_n = await st.create_session(user_id=nami["id"], title="妈妈的辅食咨询")
-        m1 = await st.add_message(session_id=s_w["id"], role="user", content="宝宝发烧怎么办")
-        m2 = await st.add_message(
+        s_w = await chat_st.create_session(user_id=willis["id"], title="爸爸的发热咨询")
+        s_n = await chat_st.create_session(user_id=nami["id"], title="妈妈的辅食咨询")
+        m1 = await chat_st.add_message(session_id=s_w["id"], role="user", content="宝宝发烧怎么办")
+        m2 = await chat_st.add_message(
             session_id=s_w["id"],
             role="assistant",
             content="先测体温。",
             citations=[{"index": 1, "source": "崔玉涛育儿百科", "page": "P.541"}],
         )
 
-        # Nami cannot see or access Willis's session or feedback
-        assert len(await st.list_sessions(user_id=willis["id"])) == 1
-        assert len(await st.list_sessions(user_id=nami["id"])) == 1
-        assert await st.get_session(s_w["id"], user_id=nami["id"]) is None
-        assert await st.delete_session(s_w["id"], user_id=nami["id"]) is False
-        assert await st.set_message_feedback(m2["id"], "up", user_id=nami["id"]) is False
-        assert await st.set_message_feedback(m2["id"], "up", user_id=willis["id"]) is True
+        assert len(await chat_st.list_sessions(user_id=willis["id"])) == 1
+        assert len(await chat_st.list_sessions(user_id=nami["id"])) == 1
+        assert await chat_st.get_session(s_w["id"], user_id=nami["id"]) is None
+        assert await chat_st.delete_session(s_w["id"], user_id=nami["id"]) is False
+        assert await chat_st.set_message_feedback(m2["id"], "up", user_id=nami["id"]) is False
+        assert await chat_st.set_message_feedback(m2["id"], "up", user_id=willis["id"]) is True
 
-        # Admin user management: create, reset password, delete & last-admin protection
-        extra = await st.create_user(username="grandma", display_name="外婆", password="123456", role="member")
+        # 3. Verify Admin IAM management & last-admin protection in auth.db
+        extra = await auth_st.create_user(username="grandma", display_name="外婆", password="123456", role="member")
         assert extra["must_change_password"] is True
-        await st.reset_user_password(extra["id"], "654321", must_change_password=True)
-        assert await st.authenticate("grandma", "654321") is not None
-        assert await st.delete_user(extra["id"]) is True
+        await auth_st.reset_user_password(extra["id"], "654321", must_change_password=True)
+        assert await auth_st.authenticate("grandma", "654321") is not None
+        assert await auth_st.delete_user(extra["id"]) is True
 
-        # Deleting the last admin must fail
         try:
-            await st.delete_user(willis["id"])
+            await auth_st.delete_user(willis["id"])
             assert False, "Should not allow deleting the last admin"
         except ValueError:
             pass
 
-        deleted_count = await st.truncate_messages_from(s_w["id"], m1["id"])
+        deleted_count = await chat_st.truncate_messages_from(s_w["id"], m1["id"])
         assert deleted_count == 2
-        assert await st.delete_session(s_w["id"], user_id=willis["id"]) is True
-        assert await st.delete_session(s_n["id"], user_id=nami["id"]) is True
-        await st.close()
+        assert await chat_st.delete_session(s_w["id"], user_id=willis["id"]) is True
+        assert await chat_st.delete_session(s_n["id"], user_id=nami["id"]) is True
+        await auth_st.close()
+        await chat_st.close()
 
     asyncio.run(_run())
 

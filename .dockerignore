@@ -12,6 +12,7 @@ scripts/
 data/qdrant/
 data/models/
 data/agent/
+data/server/
 data/raw_docs/
 *.zip
 *.log

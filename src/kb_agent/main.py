@@ -1,4 +1,8 @@
-"""FastAPI server for the v4.1 Multi-User LangGraph Parenting Agent (/chat)."""
+"""FastAPI server for the LangGraph Parenting Agent (/chat).
+
+Owns conversation & baby profile persistence (agent_chat.db) and delegates IAM
+authentication unidirectionally to kb-server (auth.db).
+"""
 
 import asyncio
 from contextlib import asynccontextmanager
@@ -33,25 +37,6 @@ class LoginRequest(BaseModel):
 class ChangePasswordRequest(BaseModel):
     old_password: str = Field(..., min_length=1)
     new_password: str = Field(..., min_length=6)
-
-
-class CreateUserRequest(BaseModel):
-    username: str = Field(..., min_length=2, max_length=32)
-    display_name: str = Field(default="")
-    password: str = Field(..., min_length=6)
-    role: Literal["admin", "member"] = Field(default="member")
-    must_change_password: bool = Field(default=True)
-
-
-class UpdateUserRequest(BaseModel):
-    display_name: Optional[str] = None
-    role: Optional[Literal["admin", "member"]] = None
-    is_active: Optional[bool] = None
-
-
-class ResetPasswordRequest(BaseModel):
-    new_password: str = Field(..., min_length=6)
-    must_change_password: bool = Field(default=True)
 
 
 class ChatRequest(BaseModel):
@@ -89,6 +74,10 @@ class FeedbackRequest(BaseModel):
     feedback: Optional[Literal["up", "down"]] = None
 
 
+def _kb_server_root() -> str:
+    return settings.mcp_server_url.split("/mcp")[0].rstrip("/")
+
+
 def _derive_session_title(query: str) -> str:
     cleaned = " ".join((query or "").strip().split())
     if len(cleaned) <= 22:
@@ -98,7 +87,7 @@ def _derive_session_title(query: str) -> str:
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Initialize SQLite storage for users, tokens, sessions, messages, and profiles."""
+    """Initialize SQLite storage for sessions, messages, and baby profiles."""
     global _storage
     _storage = AgentStorage(settings.agent_db_path)
     await _storage.initialize()
@@ -109,7 +98,7 @@ async def lifespan(_app: FastAPI):
         _storage = None
 
 
-app = FastAPI(title="Parenting KB LangGraph Agent", version="0.4.1", lifespan=lifespan)
+app = FastAPI(title="Parenting KB LangGraph Agent", version="0.5.0", lifespan=lifespan)
 
 
 def _require_storage() -> AgentStorage:
@@ -125,12 +114,39 @@ def _extract_token(request: Request) -> str:
     return request.cookies.get(AUTH_COOKIE_NAME, "").strip()
 
 
+async def _call_kb_auth(
+    method: str,
+    path: str,
+    *,
+    token: str = "",
+    body: Optional[dict[str, Any]] = None,
+) -> dict[str, Any]:
+    headers: dict[str, str] = {}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    try:
+        async with httpx.AsyncClient(timeout=6.0) as client:
+            r = await client.request(
+                method, f"{_kb_server_root()}{path}", headers=headers, json=body
+            )
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"认证服务不可用: {exc}") from exc
+    if r.status_code >= 400:
+        try:
+            detail = r.json().get("detail", r.text)
+        except Exception:
+            detail = r.text
+        raise HTTPException(status_code=r.status_code, detail=detail)
+    return r.json()
+
+
 async def _get_authenticated_user(request: Request) -> dict[str, Any]:
     token = _extract_token(request)
     if not token:
         raise HTTPException(status_code=401, detail="请先登录")
-    user = await _require_storage().get_user_by_token(token)
-    if user is None:
+    data = await _call_kb_auth("GET", "/api/v1/auth/me", token=token)
+    user = data.get("user")
+    if not user:
         raise HTTPException(status_code=401, detail="登录已过期，请重新登录")
     return user
 
@@ -138,12 +154,6 @@ async def _get_authenticated_user(request: Request) -> dict[str, Any]:
 async def require_active_user(user: dict[str, Any] = Depends(_get_authenticated_user)) -> dict[str, Any]:
     if user.get("must_change_password"):
         raise HTTPException(status_code=403, detail="PASSWORD_CHANGE_REQUIRED")
-    return user
-
-
-async def require_admin_user(user: dict[str, Any] = Depends(require_active_user)) -> dict[str, Any]:
-    if user.get("role") != "admin":
-        raise HTTPException(status_code=403, detail="需要管理员权限")
     return user
 
 
@@ -172,8 +182,7 @@ async def health() -> dict[str, object]:
         except Exception:
             pass
         try:
-            kb_root = settings.mcp_server_url.split("/mcp")[0]
-            r = await client.get(f"{kb_root}/health")
+            r = await client.get(f"{_kb_server_root()}/health")
             kb_ok = r.status_code == 200
         except Exception:
             pass
@@ -186,15 +195,15 @@ async def health() -> dict[str, object]:
     }
 
 
-# ---------- Authentication APIs ----------
+# ---------- Auth Proxy Endpoints (Unidirectional -> kb-server auth.db) ----------
 
 
 @app.post("/api/v1/auth/login")
 async def auth_login(req: LoginRequest, response: Response) -> dict[str, Any]:
-    res = await _require_storage().authenticate(req.username, req.password)
-    if res is None:
-        raise HTTPException(status_code=401, detail="用户名或密码错误，或账号已被禁用")
-    user, token = res
+    data = await _call_kb_auth(
+        "POST", "/api/v1/auth/login", body={"username": req.username, "password": req.password}
+    )
+    token = data.get("token", "")
     response.set_cookie(
         key=AUTH_COOKIE_NAME,
         value=token,
@@ -203,14 +212,17 @@ async def auth_login(req: LoginRequest, response: Response) -> dict[str, Any]:
         samesite="lax",
         path="/",
     )
-    return {"token": token, "user": user}
+    return data
 
 
 @app.post("/api/v1/auth/logout")
 async def auth_logout(request: Request, response: Response) -> dict[str, Any]:
     token = _extract_token(request)
     if token:
-        await _require_storage().revoke_token(token)
+        try:
+            await _call_kb_auth("POST", "/api/v1/auth/logout", token=token)
+        except Exception:
+            pass
     response.delete_cookie(key=AUTH_COOKIE_NAME, path="/")
     return {"ok": True}
 
@@ -223,89 +235,17 @@ async def auth_me(user: dict[str, Any] = Depends(_get_authenticated_user)) -> di
 @app.post("/api/v1/auth/change-password")
 async def auth_change_password(
     req: ChangePasswordRequest,
-    user: dict[str, Any] = Depends(_get_authenticated_user),
+    request: Request,
 ) -> dict[str, Any]:
-    try:
-        updated = await _require_storage().change_password(
-            user["id"], req.old_password, req.new_password
-        )
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    return {"ok": True, "user": updated}
-
-
-# ---------- Admin User Management APIs ----------
-
-
-@app.get("/api/v1/users")
-async def list_users(_admin: dict[str, Any] = Depends(require_admin_user)) -> dict[str, Any]:
-    return {"items": await _require_storage().list_users()}
-
-
-@app.post("/api/v1/users")
-async def create_user(
-    req: CreateUserRequest,
-    _admin: dict[str, Any] = Depends(require_admin_user),
-) -> dict[str, Any]:
-    try:
-        return await _require_storage().create_user(
-            username=req.username,
-            display_name=req.display_name,
-            password=req.password,
-            role=req.role,
-            must_change_password=req.must_change_password,
-        )
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-
-@app.patch("/api/v1/users/{user_id}")
-async def update_user(
-    user_id: str,
-    req: UpdateUserRequest,
-    _admin: dict[str, Any] = Depends(require_admin_user),
-) -> dict[str, Any]:
-    try:
-        return await _require_storage().update_user(
-            user_id,
-            display_name=req.display_name,
-            role=req.role,
-            is_active=req.is_active,
-        )
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-
-@app.post("/api/v1/users/{user_id}/reset-password")
-async def reset_user_password(
-    user_id: str,
-    req: ResetPasswordRequest,
-    _admin: dict[str, Any] = Depends(require_admin_user),
-) -> dict[str, Any]:
-    try:
-        return await _require_storage().reset_user_password(
-            user_id,
-            req.new_password,
-            must_change_password=req.must_change_password,
-        )
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-
-@app.delete("/api/v1/users/{user_id}")
-async def delete_user(
-    user_id: str,
-    admin: dict[str, Any] = Depends(require_admin_user),
-) -> dict[str, Any]:
-    if user_id == admin["id"]:
-        raise HTTPException(status_code=400, detail="不能删除当前正在登录的管理员账号")
-    try:
-        ok = await _require_storage().delete_user(user_id)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    if not ok:
-        raise HTTPException(status_code=404, detail="用户不存在")
-    return {"deleted": True, "user_id": user_id}
+    token = _extract_token(request)
+    if not token:
+        raise HTTPException(status_code=401, detail="请先登录")
+    return await _call_kb_auth(
+        "POST",
+        "/api/v1/auth/change-password",
+        token=token,
+        body={"old_password": req.old_password, "new_password": req.new_password},
+    )
 
 
 # ---------- Collections Proxy ----------
@@ -315,11 +255,9 @@ async def delete_user(
 async def list_collections(
     _user: dict[str, Any] = Depends(require_active_user),
 ) -> dict[str, Any]:
-    """Proxy available aliases & collections from kb-server for /chat target selector."""
-    kb_root = settings.mcp_server_url.split("/mcp")[0]
     try:
         async with httpx.AsyncClient(timeout=4.0) as client:
-            r = await client.get(f"{kb_root}/api/v1/collections/public")
+            r = await client.get(f"{_kb_server_root()}/api/v1/collections/public")
             if r.status_code == 200:
                 return r.json()
     except Exception as exc:

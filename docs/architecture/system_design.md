@@ -30,8 +30,8 @@
 | **`qdrant`** | `parenting_kb_qdrant` | `6333` / `6334` | 存储 Dense + Sparse 双路向量与 14 字段 Payload；执行原生 RRF 混合召回、元数据过滤与 Alias 原子切换 | `qdrant/qdrant` (Rust) |
 | **`infinity-models`** | `parenting_kb_infinity` | `7997` | 单容器 GPU 托管 Embedding 与 Reranker 双模型，提供高吞吐异步批处理推理接口 | `michaelf34/infinity`、PyTorch/CUDA、`transformers` |
 | **`llm-server`** | `parenting_kb_llm` | `8081` | 本地量化大模型推理服务，暴露标准 OpenAI 兼容接口（`/v1/chat/completions`），严禁引入 Ollama | `ghcr.io/ggml-org/llama.cpp:server-cuda` |
-| **`kb-server`** | `parenting_kb_server` | `8088` | 1. 混合检索与父子自动合并中枢<br>2. FastMCP 服务（`/mcp/sse` + Stdio）<br>3. `/admin` 控制台、后台异步入库调度与内网鉴权代理 | Python 3.11、FastAPI、FastMCP、LlamaIndex、`jieba` |
-| **`kb-agent`** | `parenting_kb_agent` | `8090` | 1. 显式 7 节点 LangGraph 育儿智能体与 SSE 流式服务<br>2. SQLite 单主独占读写（用户认证、Token、隔离会话与档案）<br>3. 浅色 `/chat` 育儿问答台 | Python 3.11、FastAPI、LangGraph、`langchain-openai`、`aiosqlite` |
+| **`kb-server`** | `parenting_kb_server` | `8088` | 1. 混合检索与父子自动合并中枢<br>2. FastMCP 服务（`/mcp/sse` + Stdio）<br>3. IAM 认证中心（独占 `auth.db`）与 `/admin` 控制台、后台异步入库调度 | Python 3.11、FastAPI、FastMCP、LlamaIndex、`jieba`、`aiosqlite` |
+| **`kb-agent`** | `parenting_kb_agent` | `8090` | 1. 显式 7 节点 LangGraph 育儿智能体与 SSE 流式服务<br>2. 会话与宝宝档案持久化（独占 `agent_chat.db`），单向调 `kb-server` 鉴权<br>3. 浅色 `/chat` 育儿问答台 | Python 3.11、FastAPI、LangGraph、`langchain-openai`、`aiosqlite` |
 | **`kb_ingest`** | *(共用模块 / CLI Profile)* | 无 | 多格式文档解析、表格保护、父子分块、增量写入与蓝绿重刷，被 `kb-server` 后台 Worker 与离线 CLI 复用 | `PyMuPDF`、`ebooklib`、`python-docx`、`qdrant-client` |
 
 ### 2.2 源码目录职责边界
@@ -124,21 +124,22 @@ flowchart TD
 
 ---
 
-## 5. 多用户认证、数据隔离与 SQLite 存储架构
+## 5. 多用户认证、数据隔离与双 SQLite 分治存储架构
 
-### 5.1 单主写入边界（严禁双容器直连同一 SQLite）
-- `/app/data/agent_chat.db` 仅由 `kb-agent` 单容器独占挂载与读写，彻底杜绝并发写锁冲突。
-- `kb-server` 的 `/admin` 控制台通过 Docker 内网 `AGENT_URL=http://kb-agent:8090` 代理完成管理员鉴权、改密与家庭账号 CRUD。
+### 5.1 按域分治与纯单向依赖（消除循环依赖）
+系统将不同领域的状态物理拆分为两个独立 SQLite 文件，每个容器只写自己的数据库文件，零跨容器文件共享、零写锁冲突：
+- **IAM 认证域（`data/server/auth.db`）**：由 `kb-server` 独占读写，承载 `users` 与 `auth_tokens`。`/admin` 登录、鉴权、改密与家庭账号管理均本地直读直写，**即使 `kb-agent` 停机，`/admin` 与 `/mcp/sse` 仍 100% 独立可用**。
+- **对话与档案域（`data/agent/agent_chat.db`）**：由 `kb-agent` 独占读写，承载 `chat_sessions`、`chat_messages`、`baby_profiles`。`kb-agent` 沿既有单向依赖调用 `kb-server:8000/api/v1/auth/*` 完成登录与 Token 校验。
 - `/mcp/sse` 与 `/health` 保持免登录，确保外部 MCP 客户端零侵入接入。
 
-### 5.2 SQLite 五表实体关系模型
+### 5.2 双库五表实体关系模型
 
 ```mermaid
 erDiagram
-    users ||--o{ auth_tokens : "has"
-    users ||--o{ chat_sessions : "owns"
-    users ||--o| baby_profiles : "owns"
-    chat_sessions ||--o{ chat_messages : "contains"
+    users ||--o{ auth_tokens : "auth.db (kb-server独占)"
+    chat_sessions ||--o{ chat_messages : "agent_chat.db (kb-agent独占)"
+    users ||--o{ chat_sessions : "user_id 逻辑隔离"
+    users ||--o| baby_profiles : "id=user_id 逻辑隔离"
 
     users {
         TEXT id PK
@@ -173,7 +174,7 @@ erDiagram
 
     chat_sessions {
         TEXT id PK
-        TEXT user_id FK
+        TEXT user_id
         TEXT title
         INTEGER pinned
         TEXT collection_name

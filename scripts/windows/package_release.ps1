@@ -43,7 +43,7 @@ foreach ($d in $SubDirs) {
 Get-ChildItem -Path $StageDir -Recurse -Directory -Include "__pycache__","*.egg-info" | Remove-Item -Recurse -Force
 
 # 保留最小 data 骨架与儿科词典
-New-Item -ItemType Directory -Force -Path (Join-Path $StageDir "data\raw_docs"), (Join-Path $StageDir "data\models"), (Join-Path $StageDir "data\qdrant"), (Join-Path $StageDir "data\agent") | Out-Null
+New-Item -ItemType Directory -Force -Path (Join-Path $StageDir "data\raw_docs"), (Join-Path $StageDir "data\models"), (Join-Path $StageDir "data\qdrant"), (Join-Path $StageDir "data\server"), (Join-Path $StageDir "data\agent") | Out-Null
 Copy-Item (Join-Path $ProjectRoot "data\pediatric_dict.txt") (Join-Path $StageDir "data\pediatric_dict.txt")
 New-Item -ItemType File -Force -Path (Join-Path $StageDir "data\raw_docs\.gitkeep") | Out-Null
 

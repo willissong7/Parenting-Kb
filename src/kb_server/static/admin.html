@@ -584,7 +584,6 @@
               <th class="px-3.5 py-2.5">显示名</th>
               <th class="px-3.5 py-2.5">角色</th>
               <th class="px-3.5 py-2.5">状态</th>
-              <th class="px-3.5 py-2.5">独立会话数</th>
               <th class="px-3.5 py-2.5">最近登录</th>
               <th class="px-3.5 py-2.5 text-right">操作</th>
             </tr>
@@ -604,7 +603,6 @@
                     :class="u.is_active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'"
                     x-text="u.is_active ? (u.must_change_password ? '待改初密' : '正常') : '已禁用'"></span>
                 </td>
-                <td class="px-3.5 py-2.5 font-mono text-slate-300" x-text="u.session_count ?? 0"></td>
                 <td class="px-3.5 py-2.5 font-mono text-[11px] text-slate-400" x-text="u.last_login_at ? u.last_login_at.slice(0, 19).replace('T', ' ') : '从未登录'"></td>
                 <td class="px-3.5 py-2.5 text-right space-x-1.5 whitespace-nowrap">
                   <button @click="toggleUserRole(u)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-blue-300">切换角色</button>
